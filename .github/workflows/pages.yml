@@ -1,0 +1,57 @@
+# Builds the website (see README.md) with the documentation and logos of the game repository
+# (openOMSI-org/openOMSI: docs/, assets/) and publishes it to GitHub Pages. The game repository sends
+# a repository_dispatch on a release and on a change to docs/ or the logos (the site bakes in the
+# releases and the issue list); a daily run refreshes those snapshots anyway.
+name: Website
+
+on:
+  push:
+    branches: [main]
+  repository_dispatch:
+    types: [openomsi-changed]
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: openOMSI-org/openOMSI
+          path: openOMSI
+          sparse-checkout: |
+            docs
+            assets/logos
+            assets/icons/app
+      - name: Build the site
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node --version
+          npm ci --no-audit --no-fund
+          npm test
+          node build.mjs --check
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      # (the artifact is listed a moment after it is uploaded; deploy-pages looks for it at once)
+      - name: Wait for the artifact to be listed
+        run: sleep 20
+      - id: deployment
+        uses: actions/deploy-pages@v5

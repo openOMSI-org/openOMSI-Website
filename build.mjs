@@ -23,7 +23,8 @@ import {
 } from "./src/pages.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(here, "..");
+// docs/ and assets/ come from a checkout of the game repository
+const root = path.resolve(process.env.OPENOMSI_REPO || path.join(here, "openOMSI"));
 const out = path.join(here, "dist");
 const cacheDir = path.join(here, ".cache");
 const check = process.argv.includes("--check");

@@ -1,19 +1,24 @@
 # The website
 
-openomsi.org is a static site built from this folder and from [`docs/`](../docs). There is no
+openomsi.org is a static site built from this repository and from the [`docs/`](https://github.com/openOMSI-org/openOMSI/tree/main/docs)
+of the game repository, which stays the home of the documentation. There is no
 framework and no bundler: `build.mjs` is one Node script (Node 20 or newer) that writes plain HTML,
-CSS and a few small scripts into `site/dist/`. Every page works without JavaScript; scripts only add
+CSS and a few small scripts into `dist/`. Every page works without JavaScript; scripts only add
 search, filters for long tables, copy buttons and the live parts (latest release, downloads,
 release notes, issues, the players counter).
 
 ```bash
-cd site
+git clone --depth 1 https://github.com/openOMSI-org/openOMSI.git openOMSI   # docs/ and assets/
 npm ci
-node build.mjs            # writes site/dist/; --check fails on a broken internal link
+node build.mjs            # writes dist/; --check fails on a broken internal link
 python3 -m http.server -d dist 4173
 ```
 
-`.github/workflows/pages.yml` runs the same build and publishes `site/dist/` to GitHub Pages.
+`OPENOMSI_REPO=/path/to/openOMSI` points the build at another checkout of the game repository.
+
+`.github/workflows/pages.yml` runs the same build and publishes `dist/` to GitHub Pages. It runs on
+a push here, daily, and when the game repository asks for it (a `repository_dispatch` sent on a
+release or a change to `docs/`).
 
 ## Where things are
 
@@ -29,7 +34,7 @@ python3 -m http.server -d dist 4173
 
 ## Writing documentation
 
-A document is `docs/NAME.md`. A new one must be listed in `src/config.mjs` to get a place in the
+A document is `docs/NAME.md` in the game repository. A new one must be listed in `src/config.mjs` to get a place in the
 menu (the build warns about, and still publishes, a file that is not listed).
 
 * A document longer than about 26 KB is published as one page per `##` chapter; a chapter longer
