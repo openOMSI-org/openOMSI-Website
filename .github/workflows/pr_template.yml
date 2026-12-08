@@ -1,0 +1,32 @@
+name: Pull request description
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  template:
+    name: Description follows the template
+    if: github.event.pull_request.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check the required sections
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        shell: python3 {0}
+        run: |
+          import os, re, sys
+          body = os.environ.get("BODY") or ""
+          missing = []
+          for title in ("What changes on the website?", "Screenshots"):
+              m = re.search(r"^##\s*" + re.escape(title) + r"\s*$(.*?)(?=^##\s|\Z)", body, re.M | re.S)
+              text = re.sub(r"<!--.*?-->", "", m.group(1), flags=re.S).strip() if m else ""
+              if not text:
+                  missing.append(title)
+          for title in missing:
+              print(f"::error::The section \"## {title}\" is missing or empty: fill it in as in .github/pull_request_template.md (\"No visible change\" is fine for Screenshots).")
+          sys.exit(1 if missing else 0)
