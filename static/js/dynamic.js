@@ -63,7 +63,7 @@
   const built = () => document.querySelector("main")?.dataset.latest || "";
 
   // ---- GitHub itself, for what is newer than the build (one small request, answered or not)
-  // after a rate limit GitHub is left alone until it resets, on every page
+  // after a rate limit (a 429, or a 403 that says so) GitHub is left alone until it resets, on every page
   const WAIT = "gh:wait";
   const waiting = () => { try { return Number(localStorage.getItem(WAIT)) > Date.now(); } catch { return false; } };
   async function live(path, html = true) {
@@ -72,9 +72,12 @@
     if (waiting()) throw Object.assign(new Error("GitHub asked to wait."), { status: 429 });
     const r = await request(`https://api.github.com/repos/${REPO}/${path}`, { headers: { Accept: html ? "application/vnd.github.html+json" : "application/vnd.github+json" } });
     const retry = Number(r.headers.get("retry-after"));
-    if ((r.status === 403 || r.status === 429) && (r.headers.get("x-ratelimit-remaining") === "0" || retry > 0)) {
-      const reset = retry > 0 ? Date.now() + retry * 1000 : Number(r.headers.get("x-ratelimit-reset")) * 1000;
-      const until = reset > Date.now() ? Math.min(reset, Date.now() + 3600000) : Date.now() + 600000;
+    const spent = r.headers.get("x-ratelimit-remaining") === "0";
+    // a 403 from a secondary limit can come with requests left and no Retry-After, only its message tells it from a refusal
+    if (r.status === 429 || (r.status === 403 && (spent || retry > 0 || /rate limit/i.test(r.body?.message || "")))) {
+      const now = Date.now();
+      const reset = retry > 0 ? now + retry * 1000 : spent ? Number(r.headers.get("x-ratelimit-reset")) * 1000 : 0;
+      const until = reset > now ? Math.min(reset, now + 3600000) : now + 600000;
       try { localStorage.setItem(WAIT, String(until)); } catch {}
     }
     if (!r.ok || r.body == null) throw Object.assign(new Error(`GitHub answered ${r.status}.`), { status: r.status });
