@@ -42,6 +42,12 @@ python3 -m http.server -d dist 4173
 a push here, daily, and when the game repository asks for it (a `repository_dispatch` sent on a
 release or a change to `docs/`).
 
+## Pull request validation
+
+`Website CI / Website checks` installs locked dependencies with `npm ci`, runs `npm test`, and builds the site with `node build.mjs --check` against the game repository's current documentation and artwork. Every successful PR build uploads a static preview artifact for 14 days. Download it from the Actions run, unzip it and serve the extracted site root with `python3 -m http.server 4173`.
+
+PR validation uses read-only repository permissions, does not use deployment credentials, and never publishes to the production GitHub Pages site. Hosted per-PR previews require a separate preview hosting integration.
+
 ## Where things are
 
 | Path | What |
