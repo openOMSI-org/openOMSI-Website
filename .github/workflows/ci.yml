@@ -63,4 +63,5 @@ jobs:
         env:
           PREVIEW_URL: ${{ steps.preview.outputs.artifact-url }}
         run: |
+          # shellcheck disable=SC2016 # the backticks are Markdown, not a command
           printf '### Website preview\n\n[Download the built site](%s)\n\nUnzip and serve it from its root with `python3 -m http.server 4173`. This is a static preview artifact, not a production deployment.\n' "$PREVIEW_URL" >> "$GITHUB_STEP_SUMMARY"
