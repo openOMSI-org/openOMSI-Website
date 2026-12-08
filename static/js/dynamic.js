@@ -40,8 +40,7 @@
       { duration: 320, delay: Math.min(i, 8) * 35, easing: OPEN, fill: "backwards" }));
   };
 
-  // ---- every request: one at a time for the same address (a second ask waits for the first answer),
-  // and given up after a while, so a server that hangs never holds the page
+  // ---- one request at a time per address, given up after 12 s
   const asking = new Map();
   const request = (url, init = {}) => {
     const key = `${init.headers?.Accept || ""} ${url}`;
@@ -64,8 +63,7 @@
   const built = () => document.querySelector("main")?.dataset.latest || "";
 
   // ---- GitHub itself, for what is newer than the build (one small request, answered or not)
-  // Once GitHub says the visitor has asked too much (403 or 429), nothing goes to it until the limit
-  // resets (its own x-ratelimit-reset, or ten minutes), on every page of the site.
+  // after a rate limit GitHub is left alone until it resets, on every page
   const WAIT = "gh:wait";
   const waiting = () => { try { return Number(localStorage.getItem(WAIT)) > Date.now(); } catch { return false; } };
   async function live(path, html = true) {
@@ -73,8 +71,9 @@
     try { const c = JSON.parse(sessionStorage.getItem(key) || "null"); if (c && Date.now() - c.t < 300000) return c.v; } catch {}
     if (waiting()) throw Object.assign(new Error("GitHub asked to wait."), { status: 429 });
     const r = await request(`https://api.github.com/repos/${REPO}/${path}`, { headers: { Accept: html ? "application/vnd.github.html+json" : "application/vnd.github+json" } });
-    if (r.status === 403 || r.status === 429) {
-      const reset = Number(r.headers.get("x-ratelimit-reset")) * 1000;
+    const retry = Number(r.headers.get("retry-after"));
+    if ((r.status === 403 || r.status === 429) && (r.headers.get("x-ratelimit-remaining") === "0" || retry > 0)) {
+      const reset = retry > 0 ? Date.now() + retry * 1000 : Number(r.headers.get("x-ratelimit-reset")) * 1000;
       const until = reset > Date.now() ? Math.min(reset, Date.now() + 3600000) : Date.now() + 600000;
       try { localStorage.setItem(WAIT, String(until)); } catch {}
     }
@@ -539,9 +538,7 @@
       }
     };
 
-    // ---- once now, then every minute while the page is in view; an answer that fails keeps the last one.
-    // When Discord answers nothing at all (or asks to slow down), the next try waits twice as long,
-    // up to ten minutes; one good answer brings the minute back.
+    // ---- every minute while in view; no answer or a 429 doubles the wait (up to 10 min)
     let last = 0, busy = false, fails = 0, timer = 0;
     const gap = () => Math.min(600000, 60000 * 2 ** fails);
     const next = () => { clearTimeout(timer); timer = setTimeout(() => { if (document.hidden) next(); else load(); }, gap()); };
@@ -551,7 +548,8 @@
       try {
         const got = await Promise.allSettled(cards.map(ask));
         got.forEach((g, i) => { if (g.status === "fulfilled") show(cards[i], g.value, i); });
-        fails = got.some((g) => g.status === "fulfilled") ? 0 : Math.min(fails + 1, 4);
+        const slow = got.some((g) => g.status === "rejected" && g.reason?.status === 429);
+        fails = !slow && got.some((g) => g.status === "fulfilled") ? 0 : Math.min(fails + 1, 4);
         const known = cards.filter((el) => el.__online != null);
         if (known.length) {
           roll(total, known.reduce((t, el) => t + el.__online, 0).toLocaleString("en"));
@@ -564,7 +562,7 @@
       }
     };
     load();
-    document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - last > Math.max(30000, gap())) load(); });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - last > (fails ? gap() : 30000)) load(); });
   }
 
   const main = document.querySelector("main");

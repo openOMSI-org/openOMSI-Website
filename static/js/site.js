@@ -30,24 +30,27 @@
     t.finished.then(tidy, tidy);
   };
 
-  // the switches of the look wait until the circle of the last change has spread: a second click
-  // (or a held Space) in the middle would start it again from nothing
+  // a look switch waits until the circle of its last change has spread
   document.addEventListener("click", (e) => {
     if (root.classList.contains("theming") && e.target.closest?.("[data-night-toggle], [data-season-toggle], [data-snow-toggle], .ap-switch")) e.preventDefault();
   }, true);
 
-  // ---- a link clicked twice in a row is followed once: a double click neither starts a download
-  // twice nor loads a page twice
+  // ---- a link followed twice within 1.5 s is followed once (a click that something cancelled does not count)
   let lastHref = "", lastAt = -1e9;
-  document.addEventListener("click", (e) => {
+  const followed = (e) => {
     const a = e.target.closest?.("a[href]");
-    if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    if (!(a instanceof HTMLAnchorElement) || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return null;
     const url = new URL(a.href, location.href);
-    if (url.hash && url.origin + url.pathname + url.search === location.origin + location.pathname + location.search) return; // a jump on this page
-    if (url.href === lastHref && e.timeStamp - lastAt < 1500) { e.preventDefault(); return; }
-    lastHref = url.href; lastAt = e.timeStamp;
+    if (url.hash && url.origin + url.pathname + url.search === location.origin + location.pathname + location.search) return null; // a jump on this page
+    return url.href;
+  };
+  document.addEventListener("click", (e) => {
+    if (e.isTrusted && !e.defaultPrevented && followed(e) === lastHref && e.timeStamp - lastAt < 1500) e.preventDefault();
   }, true);
-  // (after a trip back in history the same link works again at once)
+  addEventListener("click", (e) => {
+    const href = !e.defaultPrevented && followed(e);
+    if (href) { lastHref = href; lastAt = e.timeStamp; }
+  });
   addEventListener("pageshow", () => { lastHref = ""; });
 
   // ---- on a phone (and a touch screen up to a small tablet, as in site.css) the menus are sheets
@@ -102,8 +105,7 @@
     }));
   }
 
-  // ---- the Download button opens its menu; a click anywhere else, a link in it or Escape closes it.
-  // (On a phone the Download tab leads to the download page instead.)
+  // ---- the Download button opens its menu (a phone's Download tab goes to the page); outside, a link or Escape closes it
   const dlBtns = $$("[data-dl-open]"), dlPop = $("#dl-pop");
   if (dlBtns.length && dlPop) {
     let opener = dlBtns[0];
@@ -237,9 +239,7 @@
     addEventListener("pageshow", check);
   }
 
-  // ---- the tab bar, as in Telegram: hold a tab (or slide along the bar) and a lens lifts out of it.
-  // The lens follows the finger, and the tab it is let go over opens. Past the ends of the bar, and up
-  // or down, it holds back like rubber and pulls the bar after it a little. A plain tap stays a tap.
+  // ---- tab bar: a held tab lifts a lens that follows the finger and opens the tab it is let go over
   const bar = $(".tabbar");
   if (bar) {
     const tabs = $$(":scope > .tab", bar);
@@ -303,8 +303,7 @@
       lens.style.scale = "";
       bar.style.translate = "";
       if (go && !pick.matches("[aria-current='page']")) {
-        // another page: the lens stays on its tab while the page changes, and the pill of the new page
-        // comes up where the lens is, instead of the old pill flying across the bar
+        // the lens stays on its tab while the page changes; the old pill does not fly across
         if (pill) pill.style.viewTransitionName = "none";
         leaving = setTimeout(() => {
           pick.click();
@@ -348,8 +347,7 @@
     bar.addEventListener("contextmenu", (e) => { if (touch && e.target.closest(".tab")) e.preventDefault(); });
   }
 
-  // ---- the More page is the More tab of a phone: on a wider screen, where the top bar and the footer
-  // carry its links, it leads home, also when the window grows past a phone while it is open
+  // ---- the More page is for phones only: a wider window goes home
   if ($('main[data-page="more"]')) {
     const away = () => { if (!phone.matches) location.replace(base); };
     away();

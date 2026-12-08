@@ -149,8 +149,7 @@ const BRAND_PATHS = {
 };
 export const brandMark = (name, size) => `<svg class="brand-mark" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" fill="currentColor">${BRAND_PATHS[name]}</svg>`;
 
-// what More holds: the sections that have no tab of their own, then the community. On a phone the
-// More tab leads to a page with them (pages.mjs, morePage)
+// the links of the phone More page (pages.mjs, morePage)
 const MORE_ICON = (box, d) => `<svg viewBox="${box}" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="${d}"/></svg>`;
 export const MORE = [
   { group: "openOMSI", href: "releases/", label: "Releases", text: "What changed in each version", match: "/releases/",

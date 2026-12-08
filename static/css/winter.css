@@ -29,8 +29,7 @@
 }
 :root[data-season="winter"] ::selection { background: light-dark(rgba(184, 31, 43, 0.16), rgba(232, 83, 79, 0.32)); }
 
-/* ---- snow on the edge of the top bar with a string of lights hung from it and holly at each hook:
-   one picture (img/garland.webp) that repeats along the bar ----------------------------------------- */
+/* ---- garland along the top bar */
 [data-season="winter"] .topbar::after {
   content: ""; position: absolute; left: 0; right: 0; top: 100%; z-index: 1; height: 60px; margin-top: -1px; pointer-events: none;
   background: url("../img/garland.webp") 0 0 / auto 100% repeat-x;
@@ -67,8 +66,7 @@
 }
 [data-season="winter"] .tile.dark:hover { background: var(--accent-hover); }
 
-/* ---- fir trees standing in the drift on top of the footer (img/firs.webp): their own snow covers
-   the drift, and their ends melt into it. A second, mirrored stand on a wide screen ------------------ */
+/* ---- fir trees on the footer, mirrored on a wide screen */
 .firs { position: absolute; left: 0; right: 0; bottom: 100%; height: 150px; pointer-events: none; }
 .firs::before, .firs::after {
   content: ""; position: absolute; bottom: 0; height: 100%; aspect-ratio: 1112 / 420;
@@ -90,9 +88,7 @@
 [data-season="winter"] .footer::after { top: -28px; background: light-dark(#ffffff, #e9ede3); }
 [data-season="winter"] .footer-in { position: relative; padding-top: 72px; }
 
-/* ---- falling snow (winter.js): each layer is a tile of flakes in the colour of --flake, one tile
-   taller than the screen, moved down by one tile and back again, while its wrapper sways sideways.
-   Only transforms change, which the compositor does on its own ------------------------------------ */
+/* ---- falling snow: tiles slide down while their wrappers sway, transforms only */
 .snow { position: fixed; inset: 0; z-index: 25; overflow: hidden; pointer-events: none; transition: opacity .8s cubic-bezier(.2, .85, .25, 1); }
 @starting-style { .snow { opacity: 0; } }
 .snow.gone { opacity: 0; transition: opacity .45s cubic-bezier(.4, 0, .9, .6); }

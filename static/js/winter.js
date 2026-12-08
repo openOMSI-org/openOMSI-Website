@@ -1,9 +1,4 @@
-// Christmas layer: snow and a string of lights on the edge of the top bar, baubles over the home page,
-// fir trees on the footer, falling snow and a holiday greeting shown once per visitor. All of them are
-// pictures (static/img) that winter.css places; this script only adds the elements they hang on, runs
-// the snow switch and the greeting. Both can be switched off in the appearance menu of the top bar: "Christmas theme" takes
-// html[data-season] away (theme.js does that before the first paint when it was off last time),
-// "Snow" only stops the snow. site.js sends a "season" event when the first one changes.
+// Christmas layer: adds the elements winter.css hangs its pictures on, and runs the snow switch and the greeting.
 (() => {
   const root = document.documentElement;
   let festive = root.dataset.season === "winter";
@@ -14,12 +9,10 @@
     set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
   };
 
-  // ---- glass baubles hanging into the hero of the home page, each on a string of its own length from
-  // the top bar (img/bauble-*.webp, see winter.css)
+  // ---- baubles hanging into the home hero from the top bar
   const hero = document.querySelector(".hero2");
   if (hero) {
-    // x: from the right edge of the box to the string; len: string length; w: width of the ball;
-    // d and t: how long one swing takes, and where in it the bauble starts
+    // [right, string length, width, swing time, swing start]
     const SET = [
       { x: 92, len: 244, w: 116, c: "red", d: 6.4, t: 1.2 },
       { x: 214, len: 140, w: 80, c: "green", d: 5.6, t: 3.1 },
@@ -44,7 +37,7 @@
     hero.append(box);
   }
 
-  // ---- a little forest standing in the snow on top of the footer (img/firs.webp, see winter.css)
+  // ---- fir trees on the footer
   const footer = document.querySelector(".footer");
   if (footer) {
     const f = document.createElement("div");
@@ -53,8 +46,7 @@
     footer.prepend(f);
   }
 
-  // ---- falling snow: two layers of flakes drawn once (img/snow-far.webp, img/snow-near.webp) that the
-  // compositor slides down and sways in the wind, so no frame is drawn by a script. Never takes a click.
+  // ---- falling snow: two image layers moved by the compositor
   const snow = document.createElement("div");
   snow.className = "snow";
   snow.setAttribute("aria-hidden", "true");

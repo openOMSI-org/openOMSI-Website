@@ -274,8 +274,7 @@ export function notFoundPage(ctx) {
   return pageShell({ title: "Not found", path: "/404.html", body, noindex: true, assetVersion: ctx.v });
 }
 
-// More: what has no tab of its own, as grouped lists in the manner of the settings of a phone. Only
-// the tab bar leads here; on a wide screen the same links are in the top bar and the footer
+// More: the phone tab bar's page for what has no tab of its own
 export function morePage(ctx) {
   const row = (m) => {
     const out = /^https?:/.test(m.href);
