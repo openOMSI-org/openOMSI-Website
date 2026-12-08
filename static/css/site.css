@@ -1105,8 +1105,8 @@ html { scrollbar-color: var(--line-strong) var(--bg); }
 .more-go { flex: none; display: grid; color: var(--muted); transition: transform .26s cubic-bezier(.2, .85, .25, 1); }
 .more-row:active .more-go { transform: translateX(3px); transition-duration: .12s; }
 
-/* the More page is for phones: on a wider screen with scripts it stays blank until site.js goes home */
-@media not ((max-width: 640px) or ((pointer: coarse) and (max-width: 960px))) { .js main[data-page="more"] { visibility: hidden; } }
+/* the More page is for phones: on a wider screen site.js marks html.away and goes home */
+.away main[data-page="more"] { visibility: hidden; }
 
 .tabbar, .sheet-grip, .sheet-scrim { display: none; }
 /* the page reaches under the notch of a phone held sideways (viewport-fit=cover, for the tab bar):
@@ -1146,7 +1146,7 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
 
   /* the lens a held tab lifts (site.js); the page pill steps aside meanwhile */
   .tabbar { -webkit-user-select: none; user-select: none; }
-  .tab { touch-action: none; -webkit-touch-callout: none; -webkit-user-drag: none; }
+  .tab { touch-action: pan-y; -webkit-touch-callout: none; -webkit-user-drag: none; }
   .tab-lens {
     display: block; position: absolute; top: -5px; bottom: -5px; left: 0; border-radius: 999px; pointer-events: none;
     background: color-mix(in srgb, var(--accent) 16%, var(--surface)); border: 1px solid var(--line-strong);

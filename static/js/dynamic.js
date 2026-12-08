@@ -504,7 +504,10 @@
     const count = (v) => (Number.isFinite(v) && v >= 0 ? Math.floor(v) : null);
     const ask = async (el) => {
       const r = await request("https://discord.com/api/v10/invites/" + encodeURIComponent(el.dataset.invite) + "?with_counts=true", { cache: "no-store" });
-      if (!r.ok || !r.body) throw Object.assign(new Error(String(r.status)), { status: r.status });
+      if (!r.ok || !r.body) {
+        const s = Number(r.body?.retry_after) || Number(r.headers.get("retry-after"));
+        throw Object.assign(new Error(String(r.status)), { status: r.status, wait: s > 0 ? Math.min(s, 3600) * 1000 : 0 });
+      }
       const j = r.body;
       return { online: count(j.approximate_presence_count), members: count(j.approximate_member_count), guild: String(j.guild?.id || ""), icon: String(j.guild?.icon || "") };
     };
@@ -544,9 +547,9 @@
       }
     };
 
-    // ---- every minute while in view; no answer or a 429 doubles the wait (up to 10 min)
-    let last = 0, busy = false, fails = 0, timer = 0;
-    const gap = () => Math.min(600000, 60000 * 2 ** fails);
+    // ---- every minute while in view; no answer or a 429 doubles the wait (up to 10 min), Discord's own retry_after wins
+    let last = 0, busy = false, fails = 0, hold = 0, timer = 0;
+    const gap = () => Math.max(hold, Math.min(600000, 60000 * 2 ** fails));
     const next = () => { clearTimeout(timer); timer = setTimeout(() => { if (document.hidden) next(); else load(); }, gap()); };
     const load = async () => {
       if (busy) return;
@@ -555,8 +558,11 @@
         const all = [...cards, ...extras];
         const got = await Promise.allSettled(all.map(ask));
         got.forEach((g, i) => { if (g.status === "fulfilled") show(all[i], g.value, i); });
-        const slow = got.some((g) => g.status === "rejected" && g.reason?.status === 429);
+        // a 429 without CORS headers reaches us as a failed fetch with no status, so that counts as slow too
+        const lost = got.filter((g) => g.status === "rejected").map((g) => g.reason);
+        const slow = lost.some((e) => e?.status === 429 || e?.status === undefined);
         fails = !slow && got.some((g) => g.status === "fulfilled") ? 0 : Math.min(fails + 1, 4);
+        hold = Math.max(0, ...lost.map((e) => e?.wait || 0));
         const known = cards.filter((el) => el.__online != null);
         if (known.length) {
           roll(total, known.reduce((t, el) => t + el.__online, 0).toLocaleString("en"));
@@ -569,7 +575,7 @@
       }
     };
     load();
-    document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - last > (fails ? gap() : 30000)) load(); });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - last > (fails || hold ? gap() : 30000)) load(); });
   }
 
   const main = document.querySelector("main");
