@@ -65,6 +65,14 @@ export function homePage(ctx) {
   ${tile(DISCORD, "Ask questions and share screenshots and mods on Discord.", "Community")}
   ${tile(u("issues/"), "Found a bug or missing a feature? Open an issue.", "Issues")}
 </section>
+<section id="support" class="wrap home-grid" aria-labelledby="h-support">
+  <div class="home-block">
+    <h2 id="h-support" class="block-title">Support development</h2>
+    <p>openOMSI is free and open source. If you would like to support the active developers, you can optionally buy them a coffee.</p>
+    <p class="get-links"><a href="https://buymeacoffee.com/isaacsa2" rel="noopener">Support Isaac</a> · <a href="https://buymeacoffee.com/thibautgenet" rel="noopener">Support Thibaut</a></p>
+    <p class="muted">These donations support individual developers, not a shared project fund. They are entirely optional and do not unlock features or privileges.</p>
+  </div>
+</section>
 <p class="wrap home-fine">Free and open source, licensed under the GNU AGPL v3. The team also maintains the <a href="https://github.com/openOMSI-org/openOMSI-Plugins">plugin catalog</a> and the <a href="https://github.com/openOMSI-org/openOMSI-Development-Tools">Development Tools</a>.</p>
 </main>`;
   return pageShell({

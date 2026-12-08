@@ -216,6 +216,7 @@ function footer() {
         <ul>
           <li><a class="with-mark" href="${DISCORD}">${brandMark("discord", 17)}Discord</a></li>
           <li><a class="with-mark" href="https://github.com/${REPO}">${brandMark("github", 17)}GitHub</a></li>
+          <li><a href="${u("")}#support">Support development</a></li>
         </ul>
       </div>
     </div>
