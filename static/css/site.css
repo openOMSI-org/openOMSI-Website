@@ -275,7 +275,6 @@ ul.tight { padding-left: 1.2em; } ul.tight li { margin: 0.6em 0; }
 /* GitHub and Discord carry their marks */
 .brand-mark { display: block; flex: none; }
 .footer a.with-mark { display: inline-flex; align-items: center; gap: 8px; }
-.dlm-link.with-mark { flex-direction: row; align-items: center; gap: 12px; }
 .footer-base { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px 32px; margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line); }
 .footer-base p { margin: 0; max-width: 70ch; color: var(--muted); font-size: 13.5px; }
 .footer-base a { font-size: inherit; color: var(--text-2); text-decoration: underline; }
@@ -1091,7 +1090,28 @@ html { scrollbar-color: var(--line-strong) var(--bg); }
    sections move to a tab bar at the bottom, as in Telegram, and the menus of the top bar and More slide up from the bottom as sheets. A sheet and
    its scrim live in the bar that opens it; that bar comes above the other one while a sheet is up,
    and stays there until the sheet has slid away. -------------------------------------------- */
-.tabbar, .more-sheet, .sheet-grip, .sheet-scrim { display: none; }
+/* More (morePage): grouped lists, each row an icon, a title with a line under it and an arrow */
+.more-group { max-width: 640px; margin: 0 0 28px; }
+.more-page .more-group > h2 { margin: 0 0 8px; padding: 0 16px; color: var(--muted); font: 600 14px/1.3 var(--font); letter-spacing: 0; }
+.more-list { margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.more-row { position: relative; display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 10px 16px 10px 14px; color: var(--text); text-decoration: none; transition: background-color .24s; }
+.more-list li + li .more-row::before { content: ""; position: absolute; top: 0; left: 64px; right: 0; height: 1px; background: var(--line); }
+.more-row:hover { background: var(--surface-2); }
+.more-row:active { background: var(--surface-2); transition-duration: 0s; }
+.more-row:focus-visible { outline-offset: -3px; border-radius: var(--radius); }
+.more-ico { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 11px; background: var(--accent-soft); color: var(--accent-ink); }
+.more-ico.more-mark { background: var(--surface-2); color: var(--text); }
+.more-txt { flex: 1; min-width: 0; }
+.more-txt b { display: block; font-size: 15.5px; font-weight: 600; }
+.more-txt small { display: block; margin-top: 2px; color: var(--muted); font-size: 13.5px; }
+.more-go { flex: none; display: grid; color: var(--muted); transition: transform .26s cubic-bezier(.2, .85, .25, 1); }
+.more-row:active .more-go { transform: translateX(3px); transition-duration: .12s; }
+
+/* the More page belongs to the tab bar: on a wider screen site.js leads home from it, and until then
+   it shows nothing */
+@media not ((max-width: 640px) or ((pointer: coarse) and (max-width: 960px))) { main[data-page="more"] { visibility: hidden; } }
+
+.tabbar, .sheet-grip, .sheet-scrim { display: none; }
 /* the page reaches under the notch of a phone held sideways (viewport-fit=cover, for the tab bar):
    its content stays clear of it */
 body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
@@ -1123,13 +1143,31 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
   .tab-ico { display: grid; place-items: center; height: 28px; }
   .tab-ico svg { width: 21px; height: 21px; transition: transform .26s cubic-bezier(.2, .85, .25, 1); }
   .tab:active .tab-ico svg { transform: scale(.84); transition-duration: .12s; }
-  .tab-pill { position: absolute; inset: 5px 1px; z-index: -1; border-radius: 999px; background: var(--accent-soft); }
-  .tab[aria-expanded="true"] { color: var(--text); }
+  .tab-pill { position: absolute; inset: 5px 1px; z-index: -1; border-radius: 999px; background: var(--accent-soft); transition: opacity .24s; }
   .tab[aria-current="page"], .tab.here { color: var(--accent-ink); }
   .tab:focus-visible { outline-offset: -5px; border-radius: 999px; }
 
+  /* held, the bar lifts a lens out of the tab under the finger (site.js): it follows the finger,
+     the tab under it lights up, and the pill of the page steps aside until it is let go */
+  .tabbar { -webkit-user-select: none; user-select: none; }
+  .tab { touch-action: none; -webkit-touch-callout: none; -webkit-user-drag: none; }
+  .tab-lens {
+    display: block; position: absolute; top: -5px; bottom: -5px; left: 0; border-radius: 999px; pointer-events: none;
+    background: color-mix(in srgb, var(--accent) 16%, var(--surface)); border: 1px solid var(--line-strong);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .26);
+    opacity: 0; transform: scale(.7);
+    transition: opacity .2s cubic-bezier(.4, 0, .9, .6), transform .24s cubic-bezier(.4, 0, .9, .6), translate .38s cubic-bezier(.2, .85, .25, 1), scale .3s cubic-bezier(.2, .85, .25, 1);
+  }
+  .tabbar.lifted .tab-lens { opacity: 1; transform: none; transition: opacity .16s, transform .34s cubic-bezier(.2, .85, .25, 1), translate .38s cubic-bezier(.2, .85, .25, 1), scale .3s cubic-bezier(.2, .85, .25, 1); }
+  .tabbar.tracking .tab-lens { transition: opacity .16s, transform .34s cubic-bezier(.2, .85, .25, 1); }
+  .tabbar.lifted .tab-pill { opacity: 0; }
+  .tabbar.lifted .tab { color: var(--muted); }
+  .tabbar.lifted .tab.under { color: var(--accent-ink); }
+  .tabbar.lifted .tab .tab-ico svg { transform: none; transition-duration: .26s; }
+  .tabbar.lifted .tab.under .tab-ico svg { transform: scale(1.14); }
+
   /* a sheet on its way down lets taps through to what is under it, and so does its scrim */
-  .appearance-pop, .dl-pop, .more-sheet {
+  .appearance-pop, .dl-pop {
     display: block; position: fixed; top: auto; left: 0; right: 0; bottom: 0; z-index: 4; width: auto; max-height: calc(100dvh - 40px);
     padding: 0 max(12px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
     background: var(--bg); border: 0; border-top: 1px solid var(--line); border-radius: var(--radius-lg) var(--radius-lg) 0 0;
@@ -1138,29 +1176,35 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
     transition: transform .24s cubic-bezier(.4, 0, .9, .6), visibility 0s .24s;
   }
   /* on a wide screen a sheet keeps to the middle */
-  @media (min-width: 600px) { .appearance-pop, .dl-pop, .more-sheet { max-width: 560px; margin: 0 auto; } }
-  .appearance-pop.open, .dl-pop.open, .more-sheet.open {
+  @media (min-width: 600px) { .appearance-pop, .dl-pop { max-width: 560px; margin: 0 auto; } }
+  .appearance-pop.open, .dl-pop.open {
     visibility: visible; pointer-events: auto; clip-path: none; transform: none;
     transition: transform .38s cubic-bezier(.2, .85, .25, 1), visibility 0s;
   }
-  /* the appearance sheet stays unclipped for the tips of its switches; the others are lists */
-  .dl-pop, .more-sheet { overflow-y: auto; }
+  /* the appearance sheet stays unclipped for the tips of its switches; the download one is a list */
+  .dl-pop { overflow-y: auto; }
   /* the grip is the whole strip at the top: it stays in place while a long sheet scrolls, and it
      always drags, also where the rest of the sheet scrolls under a finger */
   .sheet-grip { display: block; position: sticky; top: 0; z-index: 1; height: 24px; margin: 0 -12px 2px; border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: var(--bg); touch-action: none; }
   .sheet-grip::after { content: ""; position: absolute; top: 10px; left: 50%; width: 36px; height: 4px; margin-left: -18px; border-radius: 2px; background: var(--line-strong); }
-  .more-sheet .dlm-link[aria-current="page"] b { color: var(--accent-ink); }
 
   .sheet-scrim {
     display: block; position: fixed; inset: 0; z-index: 3; background: rgba(0, 0, 0, .45); touch-action: none;
     opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .24s, visibility 0s .24s;
   }
-  .topbar, .tabbar { transition: z-index 0s .24s; }
-  .topbar:has(.appearance-pop.open, .dl-pop.open), .tabbar:has(.more-sheet.open) { z-index: 60; transition: z-index 0s; }
-  .topbar:has(.appearance-pop.open, .dl-pop.open) > .sheet-scrim, .tabbar:has(.more-sheet.open) > .sheet-scrim {
+  .topbar { transition: z-index 0s .24s; }
+  /* pulled past its ends (or up and down) the bar gives a little, and springs back when let go */
+  .tabbar { transition: translate .42s cubic-bezier(.2, .85, .25, 1); }
+  .tabbar.tracking { transition: none; }
+  .topbar:has(.appearance-pop.open, .dl-pop.open) { z-index: 60; transition: z-index 0s; }
+  .topbar:has(.appearance-pop.open, .dl-pop.open) > .sheet-scrim {
     opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .32s, visibility 0s;
   }
-  html:has(.appearance-pop.open, .dl-pop.open, .more-sheet.open) { overflow: hidden; }
+  html:has(.appearance-pop.open, .dl-pop.open) { overflow: hidden; }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: reduce), (pointer: coarse) and (max-width: 960px) and (prefers-reduced-motion: reduce) {
+  .tabbar .tab-lens, .tabbar.lifted .tab-lens, .tabbar.tracking .tab-lens { transform: none; transition: opacity .16s; }
+  .tabbar, .tabbar.tracking { transition: none; }
 }
 @media (max-width: 640px) and (hover: hover), (pointer: coarse) and (max-width: 960px) and (hover: hover) {
   .tab:not([aria-current], .here):hover { color: var(--text); }

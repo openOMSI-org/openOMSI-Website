@@ -40,23 +40,47 @@
       { duration: 320, delay: Math.min(i, 8) * 35, easing: OPEN, fill: "backwards" }));
   };
 
+  // ---- every request: one at a time for the same address (a second ask waits for the first answer),
+  // and given up after a while, so a server that hangs never holds the page
+  const asking = new Map();
+  const request = (url, init = {}) => {
+    const key = `${init.headers?.Accept || ""} ${url}`;
+    if (asking.has(key)) return asking.get(key);
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 12000);
+    const p = fetch(url, { ...init, signal: ctl.signal })
+      .then((r) => r.json().catch(() => null).then((body) => ({ ok: r.ok, status: r.status, headers: r.headers, body })))
+      .finally(() => { clearTimeout(timer); asking.delete(key); });
+    asking.set(key, p);
+    return p;
+  };
+
   // ---- our own copy of GitHub's data (only for what the page does not hold)
   const own = async (path) => {
-    const r = await fetch(`${base}assets/data/${path}`);
-    if (!r.ok) throw new Error(String(r.status));
-    return r.json();
+    const r = await request(`${base}assets/data/${path}`);
+    if (!r.ok || !r.body) throw new Error(String(r.status));
+    return r.body;
   };
   const built = () => document.querySelector("main")?.dataset.latest || "";
 
   // ---- GitHub itself, for what is newer than the build (one small request, answered or not)
+  // Once GitHub says the visitor has asked too much (403 or 429), nothing goes to it until the limit
+  // resets (its own x-ratelimit-reset, or ten minutes), on every page of the site.
+  const WAIT = "gh:wait";
+  const waiting = () => { try { return Number(localStorage.getItem(WAIT)) > Date.now(); } catch { return false; } };
   async function live(path, html = true) {
     const key = `gh:${html ? "h:" : ""}${path}`;
     try { const c = JSON.parse(sessionStorage.getItem(key) || "null"); if (c && Date.now() - c.t < 300000) return c.v; } catch {}
-    const r = await fetch(`https://api.github.com/repos/${REPO}/${path}`, { headers: { Accept: html ? "application/vnd.github.html+json" : "application/vnd.github+json" } });
-    if (!r.ok) throw Object.assign(new Error(`GitHub answered ${r.status}.`), { status: r.status });
-    const v = await r.json();
-    try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), v })); } catch {}
-    return v;
+    if (waiting()) throw Object.assign(new Error("GitHub asked to wait."), { status: 429 });
+    const r = await request(`https://api.github.com/repos/${REPO}/${path}`, { headers: { Accept: html ? "application/vnd.github.html+json" : "application/vnd.github+json" } });
+    if (r.status === 403 || r.status === 429) {
+      const reset = Number(r.headers.get("x-ratelimit-reset")) * 1000;
+      const until = reset > Date.now() ? Math.min(reset, Date.now() + 3600000) : Date.now() + 600000;
+      try { localStorage.setItem(WAIT, String(until)); } catch {}
+    }
+    if (!r.ok || r.body == null) throw Object.assign(new Error(`GitHub answered ${r.status}.`), { status: r.status });
+    try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), v: r.body })); } catch {}
+    return r.body;
   }
   // the latest stable release when GitHub knows a newer one than the page was built with, else null
   async function fresher() {
@@ -114,8 +138,8 @@
     };
     try { const c = JSON.parse(localStorage.getItem("players") || "null"); if (c && Date.now() - c.t < 86400000) show(c.p); } catch {}
     try {
-      const r = await fetch(`${PRESENCE}/players`);
-      const p = r.ok ? await r.json() : null;
+      const r = await request(`${PRESENCE}/players`);
+      const p = r.ok ? r.body : null;
       if (p && typeof p.players === "number") {
         show(p);
         try { localStorage.setItem("players", JSON.stringify({ t: Date.now(), p })); } catch {}
@@ -199,7 +223,10 @@
           $("[data-assets]", d).innerHTML = files(r.assets);
           for (const a of $$(".gh a[href]", d)) a.rel = "noopener";
           clamp(d);
-        } catch { $("[data-body]", d).innerHTML = `<p class="muted">The notes could not be loaded. <a href="https://github.com/${REPO}/releases/tag/${esc(d.dataset.tag)}">Open them on GitHub</a>.</p>`; }
+        } catch {
+          delete d.dataset.done; // opened again, the row asks again
+          $("[data-body]", d).innerHTML = `<p class="muted">The notes could not be loaded. <a href="https://github.com/${REPO}/releases/tag/${esc(d.dataset.tag)}">Open them on GitHub</a>.</p>`;
+        }
       };
       if (d.open) fill();
       d.addEventListener("toggle", () => d.open && fill());
@@ -471,9 +498,9 @@
     // ---- the counts come from each server's Discord invite
     const count = (v) => (Number.isFinite(v) && v >= 0 ? Math.floor(v) : null);
     const ask = async (el) => {
-      const r = await fetch("https://discord.com/api/v10/invites/" + encodeURIComponent(el.dataset.invite) + "?with_counts=true", { cache: "no-store" });
-      if (!r.ok) throw new Error(String(r.status));
-      const j = await r.json();
+      const r = await request("https://discord.com/api/v10/invites/" + encodeURIComponent(el.dataset.invite) + "?with_counts=true", { cache: "no-store" });
+      if (!r.ok || !r.body) throw Object.assign(new Error(String(r.status)), { status: r.status });
+      const j = r.body;
       return { online: count(j.approximate_presence_count), members: count(j.approximate_member_count), guild: String(j.guild?.id || ""), icon: String(j.guild?.icon || "") };
     };
     const show = (el, x, i) => {
@@ -512,24 +539,32 @@
       }
     };
 
-    // ---- once now, then every minute while the page is in view; an answer that fails keeps the last one
-    let last = 0, busy = false;
+    // ---- once now, then every minute while the page is in view; an answer that fails keeps the last one.
+    // When Discord answers nothing at all (or asks to slow down), the next try waits twice as long,
+    // up to ten minutes; one good answer brings the minute back.
+    let last = 0, busy = false, fails = 0, timer = 0;
+    const gap = () => Math.min(600000, 60000 * 2 ** fails);
+    const next = () => { clearTimeout(timer); timer = setTimeout(() => { if (document.hidden) next(); else load(); }, gap()); };
     const load = async () => {
       if (busy) return;
       busy = true; last = Date.now();
-      const got = await Promise.allSettled(cards.map(ask));
-      got.forEach((g, i) => { if (g.status === "fulfilled") show(cards[i], g.value, i); });
-      const known = cards.filter((el) => el.__online != null);
-      if (known.length) {
-        roll(total, known.reduce((t, el) => t + el.__online, 0).toLocaleString("en"));
-        totalBox.classList.add("in");
+      try {
+        const got = await Promise.allSettled(cards.map(ask));
+        got.forEach((g, i) => { if (g.status === "fulfilled") show(cards[i], g.value, i); });
+        fails = got.some((g) => g.status === "fulfilled") ? 0 : Math.min(fails + 1, 4);
+        const known = cards.filter((el) => el.__online != null);
+        if (known.length) {
+          roll(total, known.reduce((t, el) => t + el.__online, 0).toLocaleString("en"));
+          totalBox.classList.add("in");
+        }
+        order();
+      } finally {
+        busy = false;
+        next();
       }
-      order();
-      busy = false;
     };
     load();
-    setInterval(() => { if (!document.hidden) load(); }, 60000);
-    document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - last > 30000) load(); });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - last > Math.max(30000, gap())) load(); });
   }
 
   const main = document.querySelector("main");

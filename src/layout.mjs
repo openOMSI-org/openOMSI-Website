@@ -147,16 +147,23 @@ const BRAND_PATHS = {
   github: '<path fill-rule="evenodd" d="M12,0.296c-6.627,0-12,5.372-12,12c0,5.302,3.438,9.8,8.206,11.387 c0.6,0.111,0.82-0.26,0.82-0.577c0-0.286-0.011-1.231-0.016-2.234c-3.338,0.726-4.043-1.416-4.043-1.416 C4.421,18.069,3.635,17.7,3.635,17.7c-1.089-0.745,0.082-0.729,0.082-0.729c1.205,0.085,1.839,1.237,1.839,1.237 c1.07,1.834,2.807,1.304,3.492,0.997C9.156,18.429,9.467,17.9,9.81,17.6c-2.665-0.303-5.467-1.332-5.467-5.93 c0-1.31,0.469-2.381,1.237-3.221C5.455,8.146,5.044,6.926,5.696,5.273c0,0,1.008-0.322,3.301,1.23 C9.954,6.237,10.98,6.104,12,6.099c1.02,0.005,2.047,0.138,3.006,0.404c2.29-1.553,3.297-1.23,3.297-1.23 c0.653,1.653,0.242,2.873,0.118,3.176c0.769,0.84,1.235,1.911,1.235,3.221c0,4.609-2.807,5.624-5.479,5.921 c0.43,0.372,0.814,1.103,0.814,2.222c0,1.606-0.014,2.898-0.014,3.293c0,0.319,0.216,0.694,0.824,0.576 c4.766-1.589,8.2-6.085,8.2-11.385C24,5.669,18.627,0.296,12,0.296z"/>',
   discord: '<path d="M20.317,4.37c-1.53-0.702-3.17-1.219-4.885-1.515c-0.031-0.006-0.062,0.009-0.079,0.037 c-0.211,0.375-0.445,0.865-0.608,1.249c-1.845-0.276-3.68-0.276-5.487,0C9.095,3.748,8.852,3.267,8.641,2.892 C8.624,2.864,8.593,2.85,8.562,2.855C6.848,3.15,5.208,3.667,3.677,4.37C3.664,4.375,3.652,4.385,3.645,4.397 c-3.111,4.648-3.964,9.182-3.546,13.66c0.002,0.022,0.014,0.043,0.031,0.056c2.053,1.508,4.041,2.423,5.993,3.029 c0.031,0.01,0.064-0.002,0.084-0.028c0.462-0.63,0.873-1.295,1.226-1.994c0.021-0.041,0.001-0.09-0.042-0.106 c-0.653-0.248-1.274-0.55-1.872-0.892c-0.047-0.028-0.051-0.095-0.008-0.128c0.126-0.094,0.252-0.192,0.372-0.291 c0.022-0.018,0.052-0.022,0.078-0.01c3.928,1.793,8.18,1.793,12.061,0c0.026-0.012,0.056-0.009,0.079,0.01 c0.12,0.099,0.246,0.198,0.373,0.292c0.044,0.032,0.041,0.1-0.007,0.128c-0.598,0.349-1.219,0.645-1.873,0.891 c-0.043,0.016-0.061,0.066-0.041,0.107c0.36,0.698,0.772,1.363,1.225,1.993c0.019,0.027,0.053,0.038,0.084,0.029 c1.961-0.607,3.95-1.522,6.002-3.029c0.018-0.013,0.029-0.033,0.031-0.055c0.5-5.177-0.838-9.674-3.548-13.66 C20.342,4.385,20.33,4.375,20.317,4.37z M8.02,15.331c-1.183,0-2.157-1.086-2.157-2.419s0.955-2.419,2.157-2.419 c1.211,0,2.176,1.095,2.157,2.419C10.177,14.246,9.221,15.331,8.02,15.331z M15.995,15.331c-1.182,0-2.157-1.086-2.157-2.419 s0.955-2.419,2.157-2.419c1.211,0,2.176,1.095,2.157,2.419C18.152,14.246,17.206,15.331,15.995,15.331z"/>',
 };
-const brandMark = (name, size) => `<svg class="brand-mark" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" fill="currentColor">${BRAND_PATHS[name]}</svg>`;
+export const brandMark = (name, size) => `<svg class="brand-mark" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" fill="currentColor">${BRAND_PATHS[name]}</svg>`;
 
-// what More holds: the sections that have no tab of their own, then the community
-const MORE = [
-  { href: "releases/", label: "Releases", text: "What changed in each version", match: "/releases/" },
-  { href: "issues/", label: "Issues", text: "Bug reports and feature requests", match: "/issues/" },
-  { href: "docs/getting-started/", label: "Getting started", text: "From install to your first bus" },
-  { sep: true },
-  { href: `https://github.com/${REPO}`, label: "GitHub", text: "The source code", brand: "github" },
-  { href: DISCORD, label: "Discord", text: "Help from the community", brand: "discord" },
+// what More holds: the sections that have no tab of their own, then the community. On a phone the
+// More tab leads to a page with them (pages.mjs, morePage)
+const MORE_ICON = (box, d) => `<svg viewBox="${box}" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="${d}"/></svg>`;
+export const MORE = [
+  { group: "openOMSI", href: "releases/", label: "Releases", text: "What changed in each version", match: "/releases/",
+    // fi-sr-tags
+    icon: MORE_ICON("0 0 24 24", "M21.526,8.284L13.937,.879C13.278,.219,12.33-.104,11.409,.028L4.521,.97c-.547,.075-.93,.579-.855,1.126,.075,.547,.578,.929,1.127,.855l6.889-.942c.306-.042,.622,.063,.851,.292l7.59,7.405c1.045,1.045,1.147,2.68,.323,3.847-.234-.467-.523-.912-.911-1.3l-7.475-7.412c-.658-.658-1.597-.975-2.528-.851l-6.889,.942c-.454,.062-.808,.425-.858,.881l-.765,6.916c-.1,.911,.214,1.804,.864,2.453l7.416,7.353c.944,.945,2.199,1.464,3.534,1.464h.017c1.342-.004,2.6-.532,3.543-1.487l3.167-3.208c.927-.939,1.393-2.159,1.423-3.388l.577-.576c1.925-1.95,1.914-5.112-.032-7.057Zm-15.526,1.716c-.552,0-1-.448-1-1,.006-1.308,1.994-1.307,2,0,0,.552-.448,1-1,1Z") },
+  { group: "openOMSI", href: "issues/", label: "Issues", text: "Bug reports and feature requests", match: "/issues/",
+    // fi-sr-bug
+    icon: MORE_ICON("0 0 24 24", "M0,19v4a1,1,0,0,0,2,0V19H4.93a8.248,8.248,0,0,0,14.14,0H22v4a1,1,0,0,0,2,0V19a2,2,0,0,0-2-2H19.947a8.2,8.2,0,0,0,.325-2.273A8.37,8.37,0,0,0,20.2,13.7l-.175-.7H23a1,1,0,0,0,0-2H19.522L18.513,7H22a2,2,0,0,0,2-2V1a1,1,0,0,0-2,0V5H18c-.018,0-.032.009-.05.01a6.411,6.411,0,0,0-11.89,0C6.039,5.011,6.021,5,6,5H2V1A1,1,0,0,0,0,1V5A2,2,0,0,0,2,7H5.485L4.472,11H1a1,1,0,0,0,0,2H3.965l-.145.573L3.8,13.7a8.37,8.37,0,0,0-.07,1.032A8.2,8.2,0,0,0,4.053,17H2A2,2,0,0,0,0,19Z") },
+  { group: "openOMSI", href: "docs/getting-started/", label: "Getting started", text: "From install to your first bus",
+    // fi-sr-rocket-lunch
+    icon: MORE_ICON("0 0 512 512", "M11.815,289.919c-11.596-17.06-13.914-38.781-6.179-57.904c17.287-35.265,46.246-63.459,81.961-79.795c25.858-12.859,53.867-20.834,82.619-23.527c-12.528,15.416-25.07,31.864-37.626,49.347c-25.554,38.696-47.428,79.7-65.335,122.475l-7.708,17.284C40.239,316.201,22.691,305.952,11.815,289.919z M41.181,379.609c-18.448,25.473-31.689,54.335-38.963,84.934c-4.535,19.882,7.906,39.677,27.789,44.212c5.411,1.234,11.03,1.233,16.441-0.004c30.552-7.286,59.369-20.518,84.807-38.942l0,0c24.908-24.896,24.918-65.271,0.021-90.179c-24.896-24.908-65.271-24.918-90.179-0.021H41.181z M209.711,442.885l-17.411,7.729v6.243c0.042,14.955,6.031,29.279,16.647,39.813c10.098,9.821,23.625,15.32,37.711,15.331c50.047-0.722,90.625-46.289,111.922-88.713c13.047-26.256,21.049-54.727,23.59-83.936c-15.571,12.74-32.268,25.48-50.09,38.22c-38.681,25.561-79.679,47.428-122.454,65.314H209.711z M510.802,62.827c-2.824,92.429-69.37,184.094-203.459,280.282c-36.49,23.654-74.985,44.06-115.043,60.983v-11.954c-0.198-40.962-33.355-74.12-74.317-74.317h-11.954c16.962-40.059,37.403-78.554,61.089-115.043C263.071,69.006,354.587,2.375,446.868-0.64C492.859-0.64,510.802,18.088,510.802,62.827z M383.401,179.802c0-29.317-23.766-53.084-53.084-53.084s-53.084,23.766-53.084,53.084c0,29.317,23.766,53.084,53.084,53.084S383.401,209.119,383.401,179.802z") },
+  { group: "Community", href: `https://github.com/${REPO}`, label: "GitHub", text: "The source code", brand: "github" },
+  { group: "Community", href: DISCORD, label: "Discord", text: "Help from the community", brand: "discord" },
 ];
 
 function tabbar(pagePath = "/") {
@@ -164,18 +171,15 @@ function tabbar(pagePath = "/") {
   const pill = '<span class="tab-pill" aria-hidden="true"></span>';
   const tab = (href, label, ico, here, extra = "") =>
     `<a class="tab" href="${u(href)}"${here ? ' aria-current="page"' : ""}${extra}><span class="tab-ico">${here ? pill : ""}${ico}</span><span>${label}</span></a>`;
-  const moreHere = MORE.some((m) => m.match && pagePath.startsWith(m.match));
+  // More is the tab of its own page, and of the sections it leads to
+  const moreNow = pagePath.startsWith("/more/");
+  const moreHere = moreNow || MORE.some((m) => m.match && pagePath.startsWith(m.match));
   return `<nav class="tabbar" aria-label="Sections">
   ${tab("", "Home", TAB_ICONS.home, pagePath === "/")}
   ${tab("docs/", "Docs", TAB_ICONS.docs, pagePath.startsWith("/docs/"))}
-  ${tab("download/", "Download", TAB_ICONS.download, pagePath.startsWith("/download/"), dlMenu ? ' data-dl-open aria-haspopup="true" aria-expanded="false" aria-controls="dl-pop"' : "")}
+  ${tab("download/", "Download", TAB_ICONS.download, pagePath.startsWith("/download/"))}
   ${tab("servers/", "Servers", TAB_ICONS.servers, pagePath.startsWith("/servers/"))}
-  <button class="tab${moreHere ? " here" : ""}" type="button" data-more-open aria-haspopup="true" aria-expanded="false" aria-controls="more-sheet"><span class="tab-ico">${moreHere ? pill : ""}${TAB_ICONS.more}</span><span>More</span></button>
-  <div class="more-sheet" id="more-sheet">
-    <span class="sheet-grip" aria-hidden="true"></span>
-    ${MORE.map((m) => m.sep ? '<div class="dlm-sep"></div>' : `<a class="dlm-link${m.brand ? " with-mark" : ""}" href="${esc(/^https?:/.test(m.href) ? m.href : u(m.href))}"${m.match && pagePath.startsWith(m.match) ? ' aria-current="page"' : ""}>${m.brand ? `${brandMark(m.brand, 22)}<span>` : ""}<b>${esc(m.label)}</b><small>${esc(m.text)}</small>${m.brand ? "</span>" : ""}</a>`).join("\n    ")}
-  </div>
-  <div class="sheet-scrim" aria-hidden="true"></div>
+  <a class="tab${moreHere && !moreNow ? " here" : ""}" href="${u("more/")}"${moreNow ? ' aria-current="page"' : ""}><span class="tab-ico">${moreHere ? pill : ""}${TAB_ICONS.more}</span><span>More</span></a>
 </nav>`;
 }
 
