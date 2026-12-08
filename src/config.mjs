@@ -4,6 +4,9 @@
 export const REPO = "openOMSI-org/openOMSI";
 export const PRESENCE = "https://presence.openomsi.org";
 export const DISCORD = "https://discord.gg/openomsi";
+// The official openOMSI Discord's invite (the same as DISCORD, opening in #community-rules), shown
+// first on the servers page with its live counts.
+export const COMMUNITY_INVITE = "openomsi";
 // where server owners apply for the verified list: #verify-you-server on the openOMSI Discord
 export const VERIFY_CHANNEL = "https://discord.com/channels/1268281866734276729/1559990865718677615";
 export const SITE_URL = "https://openomsi.org";
@@ -179,6 +182,13 @@ export const VERIFIED_SERVERS = [
   { invite: "VSsppqrPWS", name: "openOMSI Brasil", official: true, languages: ["pt"], maps: "",
     about: "The official Brazilian openOMSI server and community." },
 ];
+
+// The radio partner shown on the servers page: MileZero is built into the game (Settings, Sound,
+// Radio stations) and plays beside the navigator.
+export const RADIO_PARTNER = {
+  name: "MileZero", url: "https://milezero.live", invite: "R6BReB2qkW",
+  about: "The radio station for simulator drivers, built into openOMSI. Switch it on in Settings, Sound, Radio stations and it plays beside the navigator in every bus, with song requests from the cab.",
+};
 
 export const SERVERS = [
   { key: "server-windows-x64", name: "Windows", arch: "x64", note: "no window" },

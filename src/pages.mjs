@@ -2,10 +2,12 @@
 
 import { DISCORD, PLATFORMS, REPO, SERVERS, VERIFIED_SERVERS, VERIFY_CHANNEL } from "./config.mjs";
 import { esc } from "./md.mjs";
+import { COMMUNITY_INVITE } from "./config.mjs";
 import { MORE, brandMark, pageShell, u } from "./layout.mjs";
 import { downloadLine, downloadTable, homeDownload, issueList, latestBeta, latestStable, releaseList } from "./releases.mjs";
 import { OS_ICONS } from "./os-icons.mjs";
 import { UI_ICONS } from "./ui-icons.mjs";
+import { RADIO_PARTNER } from "./config.mjs";
 import { LANGUAGES } from "./flags.mjs";
 
 const NEEDS_OMSI = `<b>You need OMSI&nbsp;2 installed first.</b> openOMSI has no game content of its own. It uses the maps,
@@ -230,6 +232,19 @@ export function serversPage(ctx) {
       <div><dt>Servers</dt><dd>${VERIFIED_SERVERS.length}</dd></div>
     </dl>
   </div>
+  <div class="srv-list srv-feature">
+    <article class="srv" data-invite="${esc(COMMUNITY_INVITE)}">
+      <div class="srv-ico"><span>o</span></div>
+      <div class="srv-main">
+        <h2 class="srv-name"><span>openOMSI</span><span class="srv-tag">Official community</span></h2>
+        <p class="srv-motd">The official openOMSI Discord: news, help, and where servers are verified.</p>
+      </div>
+      <div class="srv-side">
+        <p class="srv-count js-only"><span class="srv-on" aria-hidden="true"></span><b class="roll" data-n="online"><span></span></b> online <span class="srv-sep" aria-hidden="true">·</span> <span class="roll" data-n="members"><span></span></span> members</p>
+        <a class="btn srv-join" href="https://discord.gg/${esc(COMMUNITY_INVITE)}" rel="noopener">Join on Discord</a>
+      </div>
+    </article>
+  </div>
   <div class="srv-bar js-only">
     <label class="rel-find">${find}<input id="sq" type="search" placeholder="Search by name, language or map" aria-label="Search the servers" autocomplete="off" spellcheck="false"></label>
     <div class="srv-langs" role="group" aria-label="Language"><button type="button" class="srv-lang on" data-lang="" aria-pressed="true">All</button>${langs}</div>
@@ -238,6 +253,25 @@ export function serversPage(ctx) {
     ${VERIFIED_SERVERS.map(card).join("\n    ")}
   </div>
   <p class="srv-note muted" id="srv-empty" hidden>No servers match the search.</p>
+  <section class="band srv-radio" aria-labelledby="radio-partner">
+    <div class="band-head">
+      <h2 id="radio-partner">Radio partner</h2>
+      <p>Music on the road, built into the game. Prefer your own stations? The <a href="${u("docs/radio/")}">radio guide</a> shows how.</p>
+    </div>
+    <div class="srv-list">
+      <article class="srv" data-invite="${esc(RADIO_PARTNER.invite)}">
+        <div class="srv-ico"><span>M</span></div>
+        <div class="srv-main">
+          <h2 class="srv-name"><span>${esc(RADIO_PARTNER.name)}</span><span class="srv-tag">Radio partner</span></h2>
+          <p class="srv-motd">${esc(RADIO_PARTNER.about)}</p>
+        </div>
+        <div class="srv-side">
+          <p class="srv-count js-only"><span class="srv-on" aria-hidden="true"></span><b class="roll" data-n="online"><span></span></b> online <span class="srv-sep" aria-hidden="true">·</span> <span class="roll" data-n="members"><span></span></span> members</p>
+          <p class="srv-btns"><a class="btn srv-join" href="${esc(RADIO_PARTNER.url)}" rel="noopener">Listen</a><a class="btn srv-join" href="https://discord.gg/${esc(RADIO_PARTNER.invite)}" rel="noopener">Join on Discord</a></p>
+        </div>
+      </article>
+    </div>
+  </section>
   <section class="band srv-add" aria-labelledby="add-server">
     <div class="band-head">
       <h2 id="add-server">Add your server</h2>
