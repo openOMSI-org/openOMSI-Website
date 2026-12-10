@@ -1,6 +1,6 @@
 // The pages themselves, as plain template strings.
 
-import { DISCORD, PLATFORMS, REPO, SERVERS, VERIFIED_SERVERS, VERIFY_CHANNEL } from "./config.mjs";
+import { DEVELOPER_SUPPORT, DISCORD, PLATFORMS, REPO, SERVERS, VERIFIED_SERVERS, VERIFY_CHANNEL } from "./config.mjs";
 import { esc } from "./md.mjs";
 import { COMMUNITY_INVITE } from "./config.mjs";
 import { MORE, brandMark, pageShell, u } from "./layout.mjs";
@@ -66,6 +66,14 @@ export function homePage(ctx) {
 <section class="wrap tiles tiles-2" aria-label="Community">
   ${tile(DISCORD, "Ask questions and share screenshots and mods on Discord.", "Community")}
   ${tile(u("issues/"), "Found a bug or missing a feature? Open an issue.", "Issues")}
+</section>
+<section id="support" class="wrap home-grid" aria-labelledby="h-support">
+  <div class="home-block">
+    <h2 id="h-support" class="block-title">Support development</h2>
+    <p>If you would like to support the active developers, you can buy them a coffee.</p>
+    <p class="get-links">${DEVELOPER_SUPPORT.map(({ name, url }) => `<a href="${esc(url)}" rel="noopener">Support ${esc(name)}</a>`).join(" · ")}</p>
+    <p class="muted">These donations support individual developers, not a shared project fund. They are entirely optional and do not unlock features or privileges.</p>
+  </div>
 </section>
 <p class="wrap home-fine">Free and open source, licensed under the GNU AGPL v3. The team also maintains the <a href="https://github.com/openOMSI-org/openOMSI-Plugins">plugin catalog</a> and the <a href="https://github.com/openOMSI-org/openOMSI-Development-Tools">Development Tools</a>.</p>
 </main>`;

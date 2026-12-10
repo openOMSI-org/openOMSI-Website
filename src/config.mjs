@@ -4,6 +4,11 @@
 export const REPO = "openOMSI-org/openOMSI";
 export const PRESENCE = "https://presence.openomsi.org";
 export const DISCORD = "https://discord.gg/openomsi";
+// Individual developer support links, matching FUNDING.yml in the game repository.
+export const DEVELOPER_SUPPORT = [
+  { name: "Isaac", url: "https://buymeacoffee.com/isaacsa2" },
+  { name: "Thibaut", url: "https://buymeacoffee.com/thibautgenet" },
+];
 // The official openOMSI Discord's invite (the same as DISCORD, opening in #community-rules), shown
 // first on the servers page with its live counts.
 export const COMMUNITY_INVITE = "openomsi";

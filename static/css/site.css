@@ -758,6 +758,7 @@ html[data-os="android"] .dl-cell[data-os="android"] .dl-main:hover { background:
 .home-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 12px; margin-top: 72px; }
 .home-block { background: var(--surface); border-radius: 24px; padding: 28px; min-width: 0; }
 .block-title, .section-title { font-size: clamp(26px, 2.6vw, 36px); letter-spacing: -0.03em; font-weight: 600; line-height: 1.1; margin: 0 0 16px; }
+#support > .home-block { grid-column: 1 / -1; }
 .home-block .rel-notes { max-height: 420px; overflow-y: auto; }
 .home-docs { margin-top: 72px; }
 .home-docs .doc-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
