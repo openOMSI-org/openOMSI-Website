@@ -30,6 +30,29 @@
     t.finished.then(tidy, tidy);
   };
 
+  // a look switch waits until the circle of its last change has spread
+  document.addEventListener("click", (e) => {
+    if (root.classList.contains("theming") && e.target.closest?.("[data-night-toggle], [data-season-toggle], [data-snow-toggle], .ap-switch")) e.preventDefault();
+  }, true);
+
+  // ---- a link followed twice within 1.5 s is followed once (a click that something cancelled does not count)
+  let lastHref = "", lastAt = -1e9;
+  const followed = (e) => {
+    const a = e.target.closest?.("a[href]");
+    if (!(a instanceof HTMLAnchorElement) || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return null;
+    const url = new URL(a.href, location.href);
+    if (url.hash && url.origin + url.pathname + url.search === location.origin + location.pathname + location.search) return null; // a jump on this page
+    return url.href;
+  };
+  document.addEventListener("click", (e) => {
+    if (e.isTrusted && !e.defaultPrevented && followed(e) === lastHref && e.timeStamp - lastAt < 1500) e.preventDefault();
+  }, true);
+  addEventListener("click", (e) => {
+    const href = !e.defaultPrevented && followed(e);
+    if (href) { lastHref = href; lastAt = e.timeStamp; }
+  });
+  addEventListener("pageshow", () => { lastHref = ""; });
+
   // ---- on a phone (and a touch screen up to a small tablet, as in site.css) the menus are sheets
   // that slide up from the bottom. Dragged down far or fast enough, a sheet closes; let go early and
   // it slides back. A drag never counts as a tap on what it started on.
@@ -82,8 +105,7 @@
     }));
   }
 
-  // ---- the Download button (and on a phone the Download tab) opens its menu; a click anywhere else,
-  // a link in it or Escape closes it
+  // ---- the Download button opens its menu (a phone's Download tab goes to the page); outside, a link or Escape closes it
   const dlBtns = $$("[data-dl-open]"), dlPop = $("#dl-pop");
   if (dlBtns.length && dlPop) {
     let opener = dlBtns[0];
@@ -95,6 +117,7 @@
     dlBtns.forEach((b) => b.addEventListener("click", (e) => {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button) return; // a new tab or window: the download page, as before
       e.preventDefault();
+      if (e.detail > 1) return; // the second click of a double click
       opener = b;
       setOpen(!isOpen());
     }));
@@ -113,7 +136,7 @@
       apPop.classList.toggle("open", open);
       apBtn.setAttribute("aria-expanded", String(open));
     };
-    apBtn.addEventListener("click", (e) => { e.stopPropagation(); setOpen(!isOpen()); });
+    apBtn.addEventListener("click", (e) => { e.stopPropagation(); if (e.detail <= 1) setOpen(!isOpen()); });
     document.addEventListener("click", (e) => { if (isOpen() && !inShift(e) && !apPop.contains(e.target)) setOpen(false); });
     addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen()) { setOpen(false); apBtn.focus(); } });
     swipe(apPop, () => setOpen(false));
@@ -216,21 +239,121 @@
     addEventListener("pageshow", check);
   }
 
-  // ---- More in the tab bar: the sections without a tab of their own, as a sheet. It only exists
-  // with the tab bar, so it closes when the window grows past a phone.
-  const moreBtn = $("[data-more-open]"), more = $("#more-sheet");
-  if (moreBtn && more) {
-    const isOpen = () => more.classList.contains("open");
-    const setOpen = (open) => {
-      more.classList.toggle("open", open);
-      moreBtn.setAttribute("aria-expanded", String(open));
+  // ---- tab bar: a held tab lifts a lens that follows the finger and opens the tab it is let go over
+  const bar = $(".tabbar");
+  if (bar) {
+    const tabs = $$(":scope > .tab", bar);
+    // a held link would start a drag of its own, which takes the finger away from the bar
+    tabs.forEach((t) => { t.draggable = false; });
+    const pill = $(".tab-pill", bar);
+    const lens = document.createElement("span");
+    lens.className = "tab-lens";
+    lens.setAttribute("aria-hidden", "true");
+    bar.prepend(lens);
+    const REACH = 26, RISE = 14; // the most the lens goes past the ends of the bar, and up or down
+    const rubber = (d, max) => Math.sign(d) * max * (1 - 1 / (Math.abs(d) * 0.55 / max + 1));
+    let id = null, x = 0, y = 0, x0 = 0, y0 = 0, timer = 0, lifted = false, at = -1, left = 0, width = 0, mids = [];
+    let block = 0, touch = false, leaving = 0;
+    const buzz = () => { try { if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(6); } catch {} };
+    const place = () => {
+      const px = x - left, first = mids[0], last = mids[mids.length - 1];
+      const pull = rubber(px < first ? px - first : px > last ? px - last : 0, REACH);
+      const rise = rubber(y - y0, RISE);
+      const mid = Math.min(last, Math.max(first, px)) + pull / 2;
+      lens.style.translate = `${mid - width / 2}px ${rise}px`;
+      lens.style.scale = pull ? `${1 + Math.abs(pull) / 90} ${1 - Math.abs(pull) / 260}` : "";
+      bar.style.translate = pull || rise ? `${pull / 2}px ${rise / 3}px` : "";
+      let near = 0;
+      mids.forEach((m, i) => { if (Math.abs(m - mid) < Math.abs(mids[near] - mid)) near = i; });
+      if (near === at) return;
+      if (at >= 0) { tabs[at].classList.remove("under"); buzz(); }
+      tabs[near].classList.add("under");
+      at = near;
     };
-    moreBtn.addEventListener("click", () => setOpen(!isOpen()));
-    document.addEventListener("click", (e) => { if (isOpen() && !inShift(e) && !moreBtn.contains(e.target) && !more.contains(e.target)) setOpen(false); }, true);
-    more.addEventListener("click", (e) => { if (e.target.closest("a")) setOpen(false); });
-    addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen()) { setOpen(false); moreBtn.focus(); } });
-    phone.addEventListener("change", () => { if (!phone.matches) setOpen(false); });
-    swipe(more, () => setOpen(false));
+    const lift = () => {
+      clearTimeout(timer);
+      if (lifted || id === null) return;
+      lifted = true;
+      // .tracking first: the bar drops what is left of its last spring back before it is measured
+      bar.classList.add("lifted", "tracking");
+      left = bar.getBoundingClientRect().left + bar.clientLeft;
+      mids = tabs.map((t) => t.offsetLeft + t.offsetWidth / 2);
+      width = tabs[0].offsetWidth + 22;
+      lens.style.width = `${width}px`;
+      try { bar.setPointerCapture(id); } catch {}
+      place();
+      buzz();
+    };
+    // the lens fades out where it stands, the page tab gets its pill back
+    const rest = () => {
+      clearTimeout(leaving);
+      leaving = 0;
+      lifted = false;
+      if (at >= 0) tabs[at].classList.remove("under");
+      at = -1;
+      bar.classList.remove("tracking", "lifted");
+      if (pill) pill.style.viewTransitionName = "";
+    };
+    const settle = (go) => {
+      const pick = tabs[at];
+      block = performance.now() + 600; // the click the browser makes of this touch is not a tap
+      // from where the finger left them, the lens slides onto its tab and the bar springs back
+      bar.classList.remove("tracking");
+      lens.style.translate = `${mids[at] - width / 2}px 0px`;
+      lens.style.scale = "";
+      bar.style.translate = "";
+      if (go && !pick.matches("[aria-current='page']")) {
+        // the lens stays on its tab while the page changes; the old pill does not fly across
+        if (pill) pill.style.viewTransitionName = "none";
+        leaving = setTimeout(() => {
+          pick.click();
+          leaving = setTimeout(rest, 4000); // a page that never came: the bar is back as it was
+        }, 160);
+        return;
+      }
+      rest();
+    };
+    // a new touch is a new tap
+    addEventListener("pointerdown", () => { block = 0; }, true);
+    addEventListener("click", (e) => { if (e.isTrusted && performance.now() < block) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+    bar.addEventListener("pointerdown", (e) => {
+      touch = e.pointerType === "touch";
+      const tab = e.target.closest(".tab");
+      if (!tab || tab.parentElement !== bar || !phone.matches || !e.isPrimary || e.button || id !== null || leaving) return;
+      id = e.pointerId; x = x0 = e.clientX; y = y0 = e.clientY;
+      timer = setTimeout(lift, 220);
+    });
+    addEventListener("pointermove", (e) => {
+      if (e.pointerId !== id) return;
+      x = e.clientX; y = e.clientY;
+      if (lifted) { place(); return; }
+      const dx = Math.abs(x - x0), dy = Math.abs(y - y0);
+      if (dy > 10 && dy > dx) { clearTimeout(timer); id = null; } else if (dx > 8) lift();
+    });
+    const end = (e) => {
+      if (e.pointerId !== id) return;
+      id = null;
+      clearTimeout(timer);
+      if (lifted) settle(e.type === "pointerup");
+    };
+    addEventListener("pointerup", end);
+    addEventListener("pointercancel", end);
+    // a swipe up or down on the bar scrolls the page (pan-y); while a finger holds the lens, the finger is the lens's
+    bar.addEventListener("touchmove", (e) => { if (lifted && id !== null && e.cancelable) e.preventDefault(); }, { passive: false });
+    const drop = () => { id = null; clearTimeout(timer); if (lifted && !leaving) settle(false); };
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && lifted) drop(); });
+    phone.addEventListener("change", () => { if (!phone.matches) drop(); });
+    // back to this page from the next one: the bar as it was before the lens took it there
+    addEventListener("pageshow", (e) => { if (e.persisted && leaving) rest(); });
+    // a long press on a link would bring up the menu of the link instead
+    bar.addEventListener("contextmenu", (e) => { if (touch && e.target.closest(".tab")) e.preventDefault(); });
+  }
+
+  // ---- the More page is for phones only: a wider window goes home
+  if ($('main[data-page="more"]')) {
+    const away = () => { if (!phone.matches) { root.classList.add("away"); location.replace(base); } };
+    away();
+    phone.addEventListener("change", away);
   }
 
   // ---- docs menu on a narrow screen
@@ -241,7 +364,7 @@
       toggle.setAttribute("aria-expanded", String(open));
       if (open) $("#docs-nav [aria-current=page]")?.scrollIntoView({ block: "center" });
     };
-    toggle.addEventListener("click", () => setNav(!document.body.classList.contains("nav-open")));
+    toggle.addEventListener("click", (e) => { if (e.detail <= 1) setNav(!document.body.classList.contains("nav-open")); });
     $$("[data-nav-close]").forEach((b) => b.addEventListener("click", () => setNav(false)));
     addEventListener("keydown", (e) => { if (e.key === "Escape") setNav(false); });
   }
@@ -284,7 +407,9 @@
     const sum = e.target.closest("summary");
     const d = sum?.parentElement;
     if (!d || d.tagName !== "DETAILS" || sum !== d.querySelector(":scope > summary")) return;
-    if (e.defaultPrevented || e.target.closest("a") || still.matches) return;
+    if (e.defaultPrevented || e.target.closest("a")) return;
+    if (e.detail > 1) { e.preventDefault(); return; } // the second click of a double click
+    if (still.matches) return;
     e.preventDefault();
     const shutting = d.classList.contains("shut");
     const from = d.offsetHeight;
@@ -317,14 +442,19 @@
     const code = $("pre", fig);
     const b = document.createElement("button");
     b.type = "button"; b.className = "copy"; b.textContent = "Copy"; b.setAttribute("aria-label", "Copy the code");
+    let busy = false, back = 0;
     b.addEventListener("click", async () => {
+      if (busy) return; // still copying from the last click
+      busy = true;
       try { await navigator.clipboard.writeText(code.innerText.replace(/\n$/, "")); b.textContent = "Copied"; b.classList.add("done"); }
       catch {
         b.textContent = "Press Ctrl+C";
         const r = document.createRange(); r.selectNodeContents(code);
         const s = getSelection(); s.removeAllRanges(); s.addRange(r);
       }
-      setTimeout(() => { b.textContent = "Copy"; b.classList.remove("done"); }, 1600);
+      busy = false;
+      clearTimeout(back); // clicked again: the label stays for the full time from this click
+      back = setTimeout(() => { b.textContent = "Copy"; b.classList.remove("done"); }, 1600);
     });
     fig.appendChild(b);
   });
@@ -368,7 +498,7 @@
   const dlg = $("#search");
   if (!dlg || typeof dlg.showModal !== "function") return;
   const input = $("#search-input"), box = $("#search-results");
-  let index = null, loading = null, sel = 0, shown = [];
+  let index = null, loading = null, failed = false, sel = 0, shown = [];
   $$("[data-search-open]").forEach((b) => b.addEventListener("click", open));
   // closing plays the roll-up first; Escape, the close button and a click outside all come here
   let closeTimer = 0;
@@ -397,9 +527,15 @@
   ].map(([t, h, d]) => `<a class="sr" href="${base}${h}"><b>${t}</b><p>${d}</p></a>`).join("")}`;
   function load() {
     if (!loading) {
-      loading = fetch(`${base}assets/search-index.json`).then((r) => r.json()).then((rows) => {
+      failed = false;
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 15000);
+      loading = fetch(`${base}assets/search-index.json`, { signal: ctl.signal }).then((r) => {
+        if (!r.ok) throw new Error(String(r.status));
+        return r.json();
+      }).then((rows) => {
         index = rows.map(([url, doc, page, head, text]) => ({ url, doc, page, head, text, lt: text.toLowerCase(), lh: `${head} ${page} ${doc}`.toLowerCase(), lhead: head.toLowerCase() }));
-      });
+      }).catch(() => { loading = null; failed = true; }) // the next search asks again
+        .finally(() => clearTimeout(timer));
     }
     return loading;
   }
@@ -448,7 +584,7 @@
   }
   function draw(list, terms = []) {
     if (!input.value.trim()) { box.innerHTML = SUGGEST; shown = []; return; }
-    if (!list.length) { box.innerHTML = `<div class="sr-empty">${index ? "No results." : "Loading the index…"}</div>`; return; }
+    if (!list.length) { box.innerHTML = `<div class="sr-empty">${index ? "No results." : failed ? "Search isn't available right now. Try again in a moment." : "Loading the index…"}</div>`; return; }
     box.innerHTML = list.map((r, i) => `<a class="sr" role="option" href="${base}${r.url.replace(/^\//, "")}" aria-selected="${i === sel}"><b>${hl(r.head || r.page || r.doc, terms)}</b><small>${esc([r.doc, r.page && r.head ? r.page : ""].filter(Boolean).join(" › "))}</small><p>${hl(snippet(r, terms), terms)}</p></a>`).join("");
   }
   function move(d) {
@@ -456,8 +592,14 @@
     sel = (sel + d + shown.length) % shown.length;
     $$(".sr", box).forEach((a, i) => { a.setAttribute("aria-selected", String(i === sel)); if (i === sel) a.scrollIntoView({ block: "nearest" }); });
   }
-  input.addEventListener("input", run);
+  // fast typing is searched once a frame, not once a key; Enter searches what is typed now
+  let frame = 0;
+  input.addEventListener("input", () => {
+    if (!index && !loading) load().then(run);
+    if (!frame) frame = requestAnimationFrame(() => { frame = 0; run(); });
+  });
   input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && frame) { cancelAnimationFrame(frame); frame = 0; run(); }
     if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
     else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
     else if (e.key === "Enter" && shown[sel]) { e.preventDefault(); location.href = `${base}${shown[sel].url.replace(/^\//, "")}`; }

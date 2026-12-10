@@ -40,23 +40,55 @@
       { duration: 320, delay: Math.min(i, 8) * 35, easing: OPEN, fill: "backwards" }));
   };
 
+  // ---- one request at a time per address, given up after 12 s
+  const asking = new Map();
+  const request = (url, init = {}) => {
+    const key = `${init.headers?.Accept || ""} ${url}`;
+    if (asking.has(key)) return asking.get(key);
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 12000);
+    const p = fetch(url, { ...init, signal: ctl.signal })
+      .then((r) => r.json().catch(() => null).then((body) => ({ ok: r.ok, status: r.status, headers: r.headers, body })))
+      .finally(() => { clearTimeout(timer); asking.delete(key); });
+    asking.set(key, p);
+    return p;
+  };
+
   // ---- our own copy of GitHub's data (only for what the page does not hold)
   const own = async (path) => {
-    const r = await fetch(`${base}assets/data/${path}`);
-    if (!r.ok) throw new Error(String(r.status));
-    return r.json();
+    const r = await request(`${base}assets/data/${path}`);
+    if (!r.ok || !r.body) throw new Error(String(r.status));
+    return r.body;
   };
   const built = () => document.querySelector("main")?.dataset.latest || "";
 
   // ---- GitHub itself, for what is newer than the build (one small request, answered or not)
+  // after a rate limit (a 429, or a 403 that says so) GitHub is left alone until it resets, on every page;
+  // the deadline is kept in memory too, for when the storage is not there
+  const WAIT = "gh:wait";
+  let ghUntil = 0;
+  const waiting = () => {
+    let kept = 0;
+    try { kept = Number(localStorage.getItem(WAIT)) || 0; } catch {}
+    return Math.max(ghUntil, kept) > Date.now();
+  };
   async function live(path, html = true) {
     const key = `gh:${html ? "h:" : ""}${path}`;
     try { const c = JSON.parse(sessionStorage.getItem(key) || "null"); if (c && Date.now() - c.t < 300000) return c.v; } catch {}
-    const r = await fetch(`https://api.github.com/repos/${REPO}/${path}`, { headers: { Accept: html ? "application/vnd.github.html+json" : "application/vnd.github+json" } });
-    if (!r.ok) throw Object.assign(new Error(`GitHub answered ${r.status}.`), { status: r.status });
-    const v = await r.json();
-    try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), v })); } catch {}
-    return v;
+    if (waiting()) throw Object.assign(new Error("GitHub asked to wait."), { status: 429 });
+    const r = await request(`https://api.github.com/repos/${REPO}/${path}`, { headers: { Accept: html ? "application/vnd.github.html+json" : "application/vnd.github+json" } });
+    const retry = Number(r.headers.get("retry-after"));
+    const spent = r.headers.get("x-ratelimit-remaining") === "0";
+    // a 403 from a secondary limit can come with requests left and no Retry-After, only its message tells it from a refusal
+    if (r.status === 429 || (r.status === 403 && (spent || retry > 0 || /rate limit/i.test(r.body?.message || "")))) {
+      const now = Date.now();
+      const reset = retry > 0 ? now + retry * 1000 : spent ? Number(r.headers.get("x-ratelimit-reset")) * 1000 : 0;
+      ghUntil = Math.max(ghUntil, reset > now ? reset : now + 600000);
+      try { localStorage.setItem(WAIT, String(ghUntil)); } catch {}
+    }
+    if (!r.ok || r.body == null) throw Object.assign(new Error(`GitHub answered ${r.status}.`), { status: r.status });
+    try { sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), v: r.body })); } catch {}
+    return r.body;
   }
   // the latest stable release when GitHub knows a newer one than the page was built with, else null
   async function fresher() {
@@ -114,8 +146,8 @@
     };
     try { const c = JSON.parse(localStorage.getItem("players") || "null"); if (c && Date.now() - c.t < 86400000) show(c.p); } catch {}
     try {
-      const r = await fetch(`${PRESENCE}/players`);
-      const p = r.ok ? await r.json() : null;
+      const r = await request(`${PRESENCE}/players`);
+      const p = r.ok ? r.body : null;
       if (p && typeof p.players === "number") {
         show(p);
         try { localStorage.setItem("players", JSON.stringify({ t: Date.now(), p })); } catch {}
@@ -199,7 +231,10 @@
           $("[data-assets]", d).innerHTML = files(r.assets);
           for (const a of $$(".gh a[href]", d)) a.rel = "noopener";
           clamp(d);
-        } catch { $("[data-body]", d).innerHTML = `<p class="muted">The notes could not be loaded. <a href="https://github.com/${REPO}/releases/tag/${esc(d.dataset.tag)}">Open them on GitHub</a>.</p>`; }
+        } catch {
+          delete d.dataset.done; // opened again, the row asks again
+          $("[data-body]", d).innerHTML = `<p class="muted">The notes could not be loaded. <a href="https://github.com/${REPO}/releases/tag/${esc(d.dataset.tag)}">Open them on GitHub</a>.</p>`;
+        }
       };
       if (d.open) fill();
       d.addEventListener("toggle", () => d.open && fill());
@@ -474,9 +509,13 @@
     // ---- the counts come from each server's Discord invite
     const count = (v) => (Number.isFinite(v) && v >= 0 ? Math.floor(v) : null);
     const ask = async (el) => {
-      const r = await fetch("https://discord.com/api/v10/invites/" + encodeURIComponent(el.dataset.invite) + "?with_counts=true", { cache: "no-store" });
-      if (!r.ok) throw new Error(String(r.status));
-      const j = await r.json();
+      const r = await request("https://discord.com/api/v10/invites/" + encodeURIComponent(el.dataset.invite) + "?with_counts=true", { cache: "no-store" });
+      if (!r.ok || !r.body) {
+        // Discord's retry_after counts from its answer, so the deadline is set when the answer comes
+        const s = Number(r.body?.retry_after) || Number(r.headers.get("retry-after"));
+        throw Object.assign(new Error(String(r.status)), { status: r.status, until: s > 0 ? Date.now() + s * 1000 : 0 });
+      }
+      const j = r.body;
       return { online: count(j.approximate_presence_count), members: count(j.approximate_member_count), guild: String(j.guild?.id || ""), icon: String(j.guild?.icon || "") };
     };
     const show = (el, x, i) => {
@@ -515,25 +554,38 @@
       }
     };
 
-    // ---- once now, then every minute while the page is in view; an answer that fails keeps the last one
-    let last = 0, busy = false;
+    // ---- every minute while in view; no answer or a 429 doubles the wait (up to 10 min), Discord's own retry_after wins.
+    // until: when the next round may start; hold: the latest deadline Discord gave, which nothing goes before
+    let last = 0, busy = false, fails = 0, until = 0, hold = 0, timer = 0;
+    const ready = (now) => now >= hold && (fails ? now >= until : now - last > 30000);
+    // a round due while the tab is hidden waits for the tab to come back
+    const next = () => { clearTimeout(timer); timer = setTimeout(() => { if (!document.hidden) load(); }, Math.max(0, until - Date.now())); };
     const load = async () => {
       if (busy) return;
       busy = true; last = Date.now();
-      const all = [...cards, ...extras];
-      const got = await Promise.allSettled(all.map(ask));
-      got.forEach((g, i) => { if (g.status === "fulfilled") show(all[i], g.value, i); });
-      const known = cards.filter((el) => el.__online != null);
-      if (known.length) {
-        roll(total, known.reduce((t, el) => t + el.__online, 0).toLocaleString("en"));
-        totalBox.classList.add("in");
+      try {
+        const all = [...cards, ...extras];
+        const got = await Promise.allSettled(all.map(ask));
+        // a 429 without CORS headers reaches us as a failed fetch with no status, so that counts as slow too
+        const lost = got.filter((g) => g.status === "rejected").map((g) => g.reason);
+        const slow = lost.some((e) => e?.status === 429 || e?.status === undefined);
+        fails = !slow && got.some((g) => g.status === "fulfilled") ? 0 : Math.min(fails + 1, 4);
+        hold = Math.max(hold, ...lost.map((e) => e?.until || 0));
+        until = Math.max(hold, Date.now() + Math.min(600000, 60000 * 2 ** fails));
+        got.forEach((g, i) => { if (g.status === "fulfilled") show(all[i], g.value, i); });
+        const known = cards.filter((el) => el.__online != null);
+        if (known.length) {
+          roll(total, known.reduce((t, el) => t + el.__online, 0).toLocaleString("en"));
+          totalBox.classList.add("in");
+        }
+        order();
+      } finally {
+        busy = false;
+        next();
       }
-      order();
-      busy = false;
     };
     load();
-    setInterval(() => { if (!document.hidden) load(); }, 60000);
-    document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - last > 30000) load(); });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && ready(Date.now())) load(); });
   }
 
   const main = document.querySelector("main");

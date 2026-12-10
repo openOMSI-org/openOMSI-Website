@@ -3,7 +3,7 @@
 import { DISCORD, PLATFORMS, REPO, SERVERS, VERIFIED_SERVERS, VERIFY_CHANNEL } from "./config.mjs";
 import { esc } from "./md.mjs";
 import { COMMUNITY_INVITE } from "./config.mjs";
-import { pageShell, u } from "./layout.mjs";
+import { MORE, brandMark, pageShell, u } from "./layout.mjs";
 import { downloadLine, downloadTable, homeDownload, issueList, latestBeta, latestStable, releaseList } from "./releases.mjs";
 import { OS_ICONS } from "./os-icons.mjs";
 import { UI_ICONS } from "./ui-icons.mjs";
@@ -306,6 +306,32 @@ export function notFoundPage(ctx) {
   </header>
 </main>`;
   return pageShell({ title: "Not found", path: "/404.html", body, noindex: true, assetVersion: ctx.v });
+}
+
+// More: the phone tab bar's page for what has no tab of its own
+export function morePage(ctx) {
+  const row = (m) => {
+    const out = /^https?:/.test(m.href);
+    return `<li><a class="more-row" href="${esc(out ? m.href : u(m.href))}"${out ? ' rel="noopener"' : ""}>
+        <span class="more-ico${m.brand ? " more-mark" : ""}">${m.brand ? brandMark(m.brand, 20) : m.icon}</span>
+        <span class="more-txt"><b>${esc(m.label)}</b><small>${esc(m.text)}</small></span>
+        <span class="more-go">${out ? UI_ICONS.external : UI_ICONS.next}</span>
+      </a></li>`;
+  };
+  const groups = [...new Set(MORE.map((m) => m.group))].map((g) => `<section class="more-group" aria-labelledby="more-${esc(g.toLowerCase())}">
+    <h2 id="more-${esc(g.toLowerCase())}">${esc(g)}</h2>
+    <ul class="more-list">
+      ${MORE.filter((m) => m.group === g).map(row).join("\n      ")}
+    </ul>
+  </section>`).join("\n  ");
+  const body = `<main id="main" class="wrap page more-page" data-page="more">
+  <header class="page-head">
+    <h1>More</h1>
+    <p class="lead">Releases, bug reports and the openOMSI community.</p>
+  </header>
+  ${groups}
+</main>`;
+  return pageShell({ title: "More", path: "/more/", body, noindex: true, assetVersion: ctx.v });
 }
 
 export function privacyPage(inner, ctx) {

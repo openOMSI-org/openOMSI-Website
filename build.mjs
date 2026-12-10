@@ -19,7 +19,7 @@ import { headerDownload } from "./src/releases.mjs";
 import { OS_ICONS } from "./src/os-icons.mjs";
 import { UI_ICONS } from "./src/ui-icons.mjs";
 import {
-  docPage, docsIndexPage, downloadPage, homePage, issuesPage, notFoundPage, privacyPage, releasesPage, serversPage,
+  docPage, docsIndexPage, downloadPage, homePage, issuesPage, morePage, notFoundPage, privacyPage, releasesPage, serversPage,
 } from "./src/pages.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -117,6 +117,7 @@ emit("/releases/", releasesPage(false, ctx));
 emit("/releases/beta/", releasesPage(true, ctx), { sitemap: false });
 emit("/issues/", issuesPage(ctx));
 emit("/servers/", serversPage(ctx));
+emit("/more/", morePage(ctx), { sitemap: false });
 emit("/docs/", docsIndexPage(groups, ctx));
 for (const p of order) emit(p.url, docPage(p, ctx));
 
