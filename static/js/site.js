@@ -338,8 +338,8 @@
     };
     addEventListener("pointerup", end);
     addEventListener("pointercancel", end);
-    // a swipe up or down on the bar scrolls the page (pan-y); once the lens is up, the finger is the lens's
-    bar.addEventListener("touchmove", (e) => { if (lifted && e.cancelable) e.preventDefault(); }, { passive: false });
+    // a swipe up or down on the bar scrolls the page (pan-y); while a finger holds the lens, the finger is the lens's
+    bar.addEventListener("touchmove", (e) => { if (lifted && id !== null && e.cancelable) e.preventDefault(); }, { passive: false });
     const drop = () => { id = null; clearTimeout(timer); if (lifted && !leaving) settle(false); };
     addEventListener("keydown", (e) => { if (e.key === "Escape" && lifted) drop(); });
     phone.addEventListener("change", () => { if (!phone.matches) drop(); });
