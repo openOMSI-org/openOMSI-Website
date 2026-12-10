@@ -603,6 +603,7 @@ html[data-os="android"] .dl-cell[data-os="android"] .dl-main:hover { background:
 .roll > span { grid-area: 1 / 1; }
 .srv-bar { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; margin-bottom: 16px; }
 .srv-list { display: flex; flex-direction: column; gap: 1px; border-radius: var(--radius); background: var(--surface-3); overflow: hidden; }
+.srv-feature { margin-bottom: 24px; }
 .srv { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 18px; padding: 20px 22px; background: var(--surface); transition: background-color .15s; }
 .srv:hover { background: var(--surface-2); }
 .srv-ico { display: grid; place-items: center; width: 48px; height: 48px; overflow: hidden; border-radius: 12px; color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 15%, var(--surface-2)); font-size: 20px; font-weight: 650; }
@@ -632,6 +633,7 @@ html[data-os="android"] .dl-cell[data-os="android"] .dl-main:hover { background:
 .srv-count b { color: var(--text); font-weight: 600; }
 .srv-on { width: 7px; height: 7px; margin-right: 3px; border-radius: 50%; background: #3ba55d; }
 .srv-join { justify-content: center; min-height: 38px; padding: 0 16px; background: var(--surface-2); font-size: 14px; }
+.srv-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin: 0; }
 .srv:hover .srv-join, .srv-join:hover { background: var(--surface-3); }
 .srv-note { margin: 8px 4px 24px; }
 .flag { flex: none; width: 21px; height: 14px; clip-path: inset(0 round 3px); }
