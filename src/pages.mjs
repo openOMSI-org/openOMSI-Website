@@ -1,6 +1,6 @@
 // The pages themselves, as plain template strings.
 
-import { DISCORD, PLATFORMS, REPO, SERVERS, VERIFIED_SERVERS, VERIFY_CHANNEL } from "./config.mjs";
+import { DEVELOPER_SUPPORT, DISCORD, PLATFORMS, REPO, SERVERS, VERIFIED_SERVERS, VERIFY_CHANNEL } from "./config.mjs";
 import { esc } from "./md.mjs";
 import { pageShell, u } from "./layout.mjs";
 import { downloadLine, downloadTable, homeDownload, issueList, latestBeta, latestStable, releaseList } from "./releases.mjs";
@@ -68,8 +68,8 @@ export function homePage(ctx) {
 <section id="support" class="wrap home-grid" aria-labelledby="h-support">
   <div class="home-block">
     <h2 id="h-support" class="block-title">Support development</h2>
-    <p>openOMSI is free and open source. If you would like to support the active developers, you can optionally buy them a coffee.</p>
-    <p class="get-links"><a href="https://buymeacoffee.com/isaacsa2" rel="noopener">Support Isaac</a> · <a href="https://buymeacoffee.com/thibautgenet" rel="noopener">Support Thibaut</a></p>
+    <p>If you would like to support the active developers, you can buy them a coffee.</p>
+    <p class="get-links">${DEVELOPER_SUPPORT.map(({ name, url }) => `<a href="${esc(url)}" rel="noopener">Support ${esc(name)}</a>`).join(" · ")}</p>
     <p class="muted">These donations support individual developers, not a shared project fund. They are entirely optional and do not unlock features or privileges.</p>
   </div>
 </section>
