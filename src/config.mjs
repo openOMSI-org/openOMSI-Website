@@ -4,6 +4,11 @@
 export const REPO = "openOMSI-org/openOMSI";
 export const PRESENCE = "https://presence.openomsi.org";
 export const DISCORD = "https://discord.gg/openomsi";
+// Individual developer support links, matching FUNDING.yml in the game repository.
+export const DEVELOPER_SUPPORT = [
+  { name: "Isaac", url: "https://buymeacoffee.com/isaacsa2" },
+  { name: "Thibaut", url: "https://buymeacoffee.com/thibautgenet" },
+];
 // where server owners apply for the verified list: #verify-you-server on the openOMSI Discord
 export const VERIFY_CHANNEL = "https://discord.com/channels/1268281866734276729/1559990865718677615";
 export const SITE_URL = "https://openomsi.org";
