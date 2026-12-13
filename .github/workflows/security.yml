@@ -19,76 +19,53 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  audit:
-    name: npm audit
+  # one job, not five: the org's runners are shared with the game repo and each job waits for one
+  security:
+    name: Security checks
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - run: npm ci --ignore-scripts --no-fund
-      - run: npm audit --audit-level=moderate
-      - run: npm audit signatures
-
-  secrets:
-    name: Secret scan
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: trufflesecurity/trufflehog@v3.100.1
-        with:
-          extra_args: --results=verified,unknown
-
-  malware:
-    name: Malware scan (ClamAV)
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      # dependencies are scanned too, installed without running their scripts
-      - run: npm ci --ignore-scripts --no-fund
-      - name: Install ClamAV and fetch signatures
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq clamav
-          sudo systemctl stop clamav-freshclam || true
-          sudo freshclam --quiet
-      - name: Scan the tree
-        run: clamscan --recursive --infected --exclude-dir='(^|/)\.git$' .
-
-  workflows:
-    name: Workflow lint
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - name: actionlint
-        run: |
-          bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
-          ./actionlint -color
-
-  codeql:
-    name: CodeQL
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     permissions:
       contents: read
       security-events: write
     steps:
       - uses: actions/checkout@v7
         with:
+          fetch-depth: 0
           persist-credentials: false
-      - uses: github/codeql-action/init@v4
+      # dependencies are audited and scanned too, installed without running their scripts
+      - run: npm ci --ignore-scripts --no-fund
+      - name: npm audit
+        if: ${{ !cancelled() }}
+        run: |
+          npm audit --audit-level=moderate
+          npm audit signatures
+      - name: Secret scan
+        if: ${{ !cancelled() }}
+        uses: trufflesecurity/trufflehog@v3.100.1
+        with:
+          extra_args: --results=verified,unknown
+      - name: Workflow lint
+        if: ${{ !cancelled() }}
+        run: |
+          bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
+          ./actionlint -color
+          rm actionlint
+      - name: Install ClamAV and fetch signatures
+        if: ${{ !cancelled() }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clamav
+          sudo systemctl stop clamav-freshclam || true
+          sudo freshclam --quiet
+      - name: Malware scan (ClamAV)
+        if: ${{ !cancelled() }}
+        run: clamscan --recursive --infected --exclude-dir='(^|/)\.git$' .
+      - name: CodeQL init
+        if: ${{ !cancelled() }}
+        uses: github/codeql-action/init@v4
         with:
           languages: javascript-typescript, actions
           queries: security-extended
-      - uses: github/codeql-action/analyze@v4
+      - name: CodeQL analyze
+        if: ${{ !cancelled() }}
+        uses: github/codeql-action/analyze@v4
