@@ -113,13 +113,13 @@ export function downloadPage(beta, ctx) {
 
   <section aria-labelledby="h-game">
     <h2 id="h-game">Game and launcher</h2>
-    <div id="dl-games">${rel ? downloadTable(rel, PLATFORMS, "get") : [...new Set(PLATFORMS.map((p) => p.name.toLowerCase()))].map((n) => `<span id="get-${n}"></span>`).join("")}</div>
+    <div id="dl-games">${rel ? downloadTable(rel, PLATFORMS, "get", ctx.gh) : [...new Set(PLATFORMS.map((p) => p.name.toLowerCase()))].map((n) => `<span id="get-${n}"></span>`).join("")}</div>
   </section>
 
   <section aria-labelledby="h-server">
     <h2 id="h-server">Dedicated server</h2>
     <p class="muted">Only needed to host a session on a machine nobody plays on. To play, download the game above. More in the <a href="${u("docs/server/")}">dedicated server guide</a>.</p>
-    <div id="dl-servers">${rel ? downloadTable(rel, SERVERS) : ""}</div>
+    <div id="dl-servers">${rel ? downloadTable(rel, SERVERS, "", ctx.gh) : ""}</div>
   </section>
 
   <section aria-labelledby="install" class="install">
