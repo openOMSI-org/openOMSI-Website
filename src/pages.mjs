@@ -11,7 +11,8 @@ import { RADIO_PARTNER } from "./config.mjs";
 import { LANGUAGES } from "./flags.mjs";
 
 const NEEDS_OMSI = `<b>You need OMSI&nbsp;2 installed first.</b> openOMSI has no game content of its own. It uses the maps,
-vehicles and files of your OMSI&nbsp;2 install and won't start without it. Nothing in your OMSI&nbsp;2 folder is ever changed.`;
+vehicles and files of your OMSI&nbsp;2 install and won't start without it. Nothing in your OMSI&nbsp;2 folder is ever changed.
+On a phone or tablet? See <a href="${u("mobile/")}">Play on your phone</a>.`;
 
 // ------------------------------------------------------------------------------------------------
 export function homePage(ctx) {
@@ -116,6 +117,15 @@ export function downloadPage(beta, ctx) {
     <div id="dl-games">${rel ? downloadTable(rel, PLATFORMS, "get") : [...new Set(PLATFORMS.map((p) => p.name.toLowerCase()))].map((n) => `<span id="get-${n}"></span>`).join("")}</div>
   </section>
 
+  <section aria-labelledby="h-mobile">
+    <h2 id="h-mobile">Phones and tablets</h2>
+    <p>The app has no game content: you copy the OMSI&nbsp;2 folder of your PC onto the phone or tablet, or download it with the Steam account that owns it. <a href="${u("mobile/")}">Play on your phone</a> explains it step by step.</p>
+    <ul class="tight">
+      <li id="get-ios"><b>iPhone and iPad</b> (iOS / iPadOS 18 or newer): coming soon on the App Store.</li>
+      <li><b>Android</b> (8.0 or newer, arm64): the <code>.apk</code> in the <a href="#get-android">table above</a>.</li>
+    </ul>
+  </section>
+
   <section aria-labelledby="h-server">
     <h2 id="h-server">Dedicated server</h2>
     <p class="muted">Only needed to host a session on a machine nobody plays on. To play, download the game above. More in the <a href="${u("docs/server/")}">dedicated server guide</a>.</p>
@@ -139,7 +149,9 @@ export function downloadPage(beta, ctx) {
           <tr><td>Fedora</td><td><code>webkit2gtk4.1</code></td></tr>
           <tr><td>Arch</td><td><code>webkit2gtk-4.1</code></td></tr></tbody></table></div>
       <div id="os-android"><h3>${OS_ICONS.Android}Android</h3>
-        <p>Install the <code>.apk</code> and allow access to all files. Then copy your whole OMSI&nbsp;2 folder to <code>openOMSI/OMSI 2</code> on the phone. Details in the <a href="${u("docs/android/")}">Android guide</a>.</p></div>
+        <p>Install the <code>.apk</code> and allow access to all files. Then copy your whole OMSI&nbsp;2 folder to <code>openOMSI/OMSI 2</code> on the phone. Details in <a href="${u("mobile/")}">Play on your phone</a> and the <a href="${u("docs/android/")}">Android guide</a>.</p></div>
+      <div id="os-ios"><h3>iPhone and iPad</h3>
+        <p>Coming soon on the App Store. Once installed, copy your whole OMSI&nbsp;2 folder into openOMSI: see <a href="${u("mobile/")}">Play on your phone</a>.</p></div>
     </div>
     <h3>Mods and updates</h3>
     <ul class="tight">
@@ -157,6 +169,60 @@ export function downloadPage(beta, ctx) {
     body,
     scripts: ["data.js", "dynamic.js"],
     assetVersion: ctx.v,
+  });
+}
+
+export function mobilePage(ctx) {
+  const body = `<main id="main" class="wrap page prose-page"><article class="doc">
+<h1>Play on your phone</h1>
+<p>openOMSI runs on iPhone, iPad and Android, but the app ships no game content. It plays the maps, buses and files of <b>your own copy of OMSI&nbsp;2</b>, which you copy from a PC onto the phone or tablet. Three steps:</p>
+
+<h2 id="own">1. Own OMSI&nbsp;2</h2>
+<p>OMSI&nbsp;2 is a Windows game, sold on Steam. You need a Steam account that owns it. There are two ways to get its files onto the phone: copy them from a PC install (step 3), or download them in the app with your Steam account (see <a href="#steam">below</a>).</p>
+<p>For the PC way, install OMSI&nbsp;2 on a PC first. The folder you will copy is the one that holds <code>Omsi.exe</code>, <code>maps</code> and <code>Vehicles</code>. To find it in Steam: right-click OMSI&nbsp;2, then <b>Manage</b>, then <b>Browse local files</b>.</p>
+<p>Check the phone has enough free space. A base install is about 4&nbsp;GB; with add-on maps and buses it is often 15 to 30&nbsp;GB.</p>
+
+<h2 id="install">2. Install openOMSI</h2>
+<ul>
+  <li><b>iPhone and iPad</b> (iOS / iPadOS 18 or newer): coming soon on the App Store.</li>
+  <li><b>Android</b> (8.0 or newer, arm64): download the <code>.apk</code> from <a href="${u("download/#get-android")}">Download</a> and open it. Allow installing apps from this source, then, when openOMSI starts, allow <b>access to all files</b>.</li>
+</ul>
+
+<h2 id="copy">3. Copy your OMSI&nbsp;2 folder to the phone</h2>
+<p>Copy the <b>whole</b> folder, not only some of it. Downloading with Steam in the app does this step for you. A large copy takes a while; leave it to finish.</p>
+
+<h3 id="steam">Or: download it with Steam in the app</h3>
+<p>No PC needed. Sign in with Steam in the app to download the OMSI&nbsp;2 and DLC your account owns. It only works with an account that owns OMSI&nbsp;2, and the phone needs enough free space for the download.</p>
+
+<h3 id="copy-ios">iPhone and iPad</h3>
+<ul>
+  <li><b>From a Mac:</b> connect the iPhone or iPad with a cable. In the Finder, select it in the sidebar, then <b>Files</b>. Drag the OMSI&nbsp;2 folder onto openOMSI.</li>
+  <li><b>From a Windows PC:</b> install <b>Apple Devices</b> from the Microsoft Store (or iTunes). Connect the iPhone or iPad with a cable, open <b>Files</b> (<b>File Sharing</b> in iTunes) and drag the OMSI&nbsp;2 folder onto openOMSI.</li>
+  <li><b>From a USB drive:</b> copy the OMSI&nbsp;2 folder onto the drive and plug it into the iPhone or iPad. In openOMSI, choose the folder on the drive. Or copy it into openOMSI in the Files app: the drive is then no longer needed.</li>
+</ul>
+<p>openOMSI finds the folder by itself once the copy is complete.</p>
+
+<h3 id="copy-android">Android</h3>
+<p>Put the folder at <code>openOMSI/OMSI 2</code> in the phone's internal storage. Use a USB cable, a file manager or a USB stick. openOMSI also finds it in <code>openOMSI/</code>, <code>Download/</code>, <code>Games/</code> or at the top of the internal storage. Anywhere else, open <b>Setup</b>, then <b>Browse</b>, pick the folder, then <b>Use this folder</b> and <b>Save</b>.</p>
+<p>More in the <a href="${u("docs/android/")}">Android guide</a> and the <a href="${u("docs/apple/")}">iPhone, iPad and Mac guide</a>.</p>
+
+<h2 id="faq">Questions</h2>
+<h3>I don't have a PC</h3>
+<p>Sign in with Steam in the app to <a href="#steam">download OMSI&nbsp;2</a> straight to the phone. You still need a Steam account that owns OMSI&nbsp;2: openOMSI cannot run without its files.</p>
+<h3>Not enough space</h3>
+<p>Free some space first: about 4&nbsp;GB for a base install, more with add-ons. On iPhone and iPad, a USB drive can hold the folder instead, as long as it stays plugged in.</p>
+<h3>The app says OMSI&nbsp;2 was not found</h3>
+<ul>
+  <li>Wait for the copy to finish: a folder that is still being copied is not complete.</li>
+  <li>Check you copied the folder that holds <code>Omsi.exe</code>, <code>maps</code> and <code>Vehicles</code>, not a folder inside it or around it.</li>
+  <li>On Android, check openOMSI has access to all files: <b>Settings, Apps, openOMSI, Permissions, Files and media, Allow management of all files</b>.</li>
+  <li>Still stuck? Ask on <a href="${DISCORD}" rel="noopener">Discord</a> or see <a href="${u("docs/troubleshooting/")}">Troubleshooting</a>.</li>
+</ul>
+</article></main>`;
+  return pageShell({
+    title: "Play on your phone",
+    description: "Play openOMSI on iPhone, iPad and Android: own OMSI 2 on a PC, install the app, copy your OMSI 2 folder to the phone.",
+    path: "/mobile/", body, assetVersion: ctx.v,
   });
 }
 
