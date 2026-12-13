@@ -25,7 +25,7 @@
   };
   const newer = (a, b) => {
     const x = a.replace(/^v/, "").split(".").map(Number), y = b.replace(/^v/, "").split(".").map(Number);
-    for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i];
+    for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
     return false;
   };
 

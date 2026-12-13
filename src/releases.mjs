@@ -16,7 +16,7 @@ const ver = (tag) => tag.replace(/^v/, "");
 
 export function newer(a, b) {
   const x = ver(a).split(".").map(Number), y = ver(b).split(".").map(Number);
-  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i];
+  for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
   return false;
 }
 export const byVersion = (a, b) => (newer(a.tag_name, b.tag_name) ? -1 : newer(b.tag_name, a.tag_name) ? 1 : 0);
@@ -24,12 +24,22 @@ export const byVersion = (a, b) => (newer(a.tag_name, b.tag_name) ? -1 : newer(b
 export const latestStable = (gh) => gh?.releases.find((r) => r.tag_name === gh.latest) || null;
 export const latestBeta = (gh) => gh?.releases.filter((r) => r.prerelease && newer(r.tag_name, gh.latest)).sort(byVersion)[0] || null;
 
-export function asset(rel, p) {
+function files(rel, p) {
   const v = ver(rel.tag_name);
   const find = (n) => (rel.assets || []).find((a) => a.name === n);
   const zip = find(`openOMSI-${v}-${p.key}.${p.ext || "zip"}`);
   const setup = p.setup && find(`openOMSI-${v}-${p.key}${p.setup}`);
   return { main: setup || zip, zip: setup && zip ? zip : null };
+}
+// a stable hotfix can carry one system only (v0.3.60.1 is Android): the others keep the stable before it
+export function asset(rel, p, gh) {
+  const own = files(rel, p);
+  if (own.main || !gh || rel.prerelease) return own;
+  for (const r of gh.releases.filter((r) => !r.prerelease && newer(rel.tag_name, r.tag_name)).sort(byVersion)) {
+    const a = files(r, p);
+    if (a.main) return a;
+  }
+  return own;
 }
 
 // ---- home: one big button per system (CSS shows the visitor's, see theme.js), the others listed
@@ -40,7 +50,7 @@ export function homeDownload(gh) {
   const buttons = [`<a class="btn primary wide hero-dl" data-for="any" href="${u("download/")}">Download ${esc(v)}</a>`];
   const others = [];
   for (const p of PLATFORMS) {
-    const a = asset(rel, p).main;
+    const a = asset(rel, p, gh).main;
     if (!a) continue;
     buttons.push(`<a class="btn primary wide hero-dl" data-for="${esc(p.os)}" href="${esc(a.browser_download_url)}" title="${esc(a.name)}">${OS_ICONS[p.name] || ""}Download for ${esc(p.name)} (${esc(p.arch)})</a>`);
     others.push(`<li data-os="${esc(p.os)}"><a href="${esc(a.browser_download_url)}">${OS_ICONS[p.name] || ""}${esc(p.name)} ${esc(p.arch)}</a><span class="num">${mb(a.size)}</span></li>`);
@@ -62,7 +72,7 @@ export function headerDownload(gh) {
   const v = ver(rel.tag_name);
   const gets = [];
   for (const p of PLATFORMS) {
-    const a = asset(rel, p).main;
+    const a = asset(rel, p, gh).main;
     if (!a) continue;
     gets.push(`<a class="dlm-get" data-for="${esc(p.os)}" href="${esc(a.browser_download_url)}" title="${esc(a.name)}">${OS_ICONS[p.name] || ""}<span><b>${esc(p.name)} ${esc(p.arch)}</b><small><span class="dlm-you">Your system · </span>${mb(a.size)}</small></span></a>`);
   }
@@ -75,7 +85,7 @@ export function headerDownload(gh) {
 }
 
 // ---- download page: a table with one column per system, its builds one under another
-export function downloadTable(rel, list, ids = "") {
+export function downloadTable(rel, list, ids = "", gh = null) {
   const cols = [];
   for (const p of list) {
     let c = cols.find((x) => x.name === p.name);
@@ -85,7 +95,7 @@ export function downloadTable(rel, list, ids = "") {
   const rows = Math.max(...cols.map((c) => c.items.length));
   const cell = (p, span = 1) => {
     if (!p) return `<div class="dl-cell empty"></div>`;
-    const a = asset(rel, p);
+    const a = asset(rel, p, gh);
     const ext = a.main ? a.main.name.match(/\.[a-z0-9]+$/)[0] : "";
     return `<div class="dl-cell${span > 1 ? ` span${span}` : ""}" data-os="${esc(p.os || "")}"><p class="dl-arch">${esc(p.arch)}<span class="yours">Your system</span></p>
       <p class="dl-note">${esc(p.note)}</p>

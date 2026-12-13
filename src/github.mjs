@@ -65,7 +65,7 @@ async function fetchRaw() {
     fetched: new Date().toISOString(),
     latest: latest.tag_name,
     releases: releases
-      .filter((r) => !r.draft && /^v\d+\.\d+\.\d+$/.test(r.tag_name))
+      .filter((r) => !r.draft && /^v\d+(\.\d+){2,3}$/.test(r.tag_name))
       .map((r) => ({
         tag_name: r.tag_name, name: r.name, prerelease: r.prerelease, published_at: r.published_at, html_url: r.html_url,
         body: r.body || "",
