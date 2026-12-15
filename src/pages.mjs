@@ -60,7 +60,7 @@ export function homePage(ctx) {
 <section class="wrap home-docs" aria-labelledby="h-docs">
   <h2 id="h-docs" class="section-title">Documentation</h2>
   <div class="doc-cols">${docLinks}</div>
-  <p class="get-links"><a href="${u("docs/")}">All docs</a></p>
+  <p class="get-links"><a href="${u("docs/manual/")}">Complete manual (English)</a> · <a href="${u("docs/")}">All docs</a></p>
 </section>
 
 <section class="wrap tiles tiles-2" aria-label="Community">
@@ -374,6 +374,7 @@ export function docsIndexPage(groups, ctx) {
   const rest = groups.filter((g) => !used.has(g.id) && g.items.length);
   if (rest.length) bands[bands.length - 1].gs.push(...rest);
   const quick = [
+    ["Complete manual (English)", "docs/manual/"],
     ["Install openOMSI", "docs/getting-started/"],
     ["Keys and controls", "docs/driving/"],
     ["Install mods", "docs/mods/"],
@@ -391,7 +392,7 @@ export function docsIndexPage(groups, ctx) {
     <div class="band-head"><h2 id="b-${b.id}">${b.title}</h2><p>${b.text}</p></div>
     <div class="band-groups">${b.gs.map(group).join("")}</div>
   </section>`).join("")}
-  <p class="dh-foot muted">The docs live in the same repository as the code and cover the latest version. Missing something? <a href="https://github.com/${REPO}/issues/new/choose">Open an issue on GitHub</a> or ask on <a href="${DISCORD}">Discord</a>.</p>
+  <p class="dh-foot muted">The technical docs live in the same repository as the code and cover the latest version. The complete manual is a separate, versioned reference. Missing something? <a href="https://github.com/${REPO}/issues/new/choose">Open an issue on GitHub</a> or ask on <a href="${DISCORD}">Discord</a>.</p>
 </main>`;
   return pageShell({
     title: "Documentation", description: "The openOMSI documentation: playing, making maps and content, plugins, file formats and internals.",

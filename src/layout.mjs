@@ -58,6 +58,7 @@ ${scripts.map((s) => `<script src="${u(`assets/js/${s}`)}${v}" defer></script>`)
 
 const NAV = [
   { href: "docs/", label: "Docs", match: "/docs/", menu: [
+    { href: "docs/manual/", label: "Complete manual", text: "Full English game manual and options dictionary" },
     { href: "docs/getting-started/", label: "Getting started", text: "From install to your first bus" },
     { href: "docs/driving/", label: "Driving", text: "Controls, cockpit and routes" },
     { href: "docs/modding/", label: "Modding", text: "Maps, buses and new keywords" },
@@ -201,6 +202,7 @@ function footer() {
       <div>
         <h2>Documentation</h2>
         <ul>
+          <li><a href="${u("docs/manual/")}">Complete manual</a></li>
           <li><a href="${u("docs/getting-started/")}">Getting started</a></li>
           <li><a href="${u("docs/modding/")}">Modding</a></li>
           <li><a href="${u("docs/plugins/")}">Plugins</a></li>

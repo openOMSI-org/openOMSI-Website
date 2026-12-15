@@ -59,6 +59,7 @@ PR validation uses read-only repository permissions, does not use deployment cre
 | `static/css/site.css` | the whole style sheet; the palette is the launcher's (`launcher/ui/styles.css`) |
 | `static/js/` | `theme.js` (before first paint), `site.js` (search, copy, filters), `dynamic.js` (GitHub data) |
 | `privacy/index.html` | the text of the privacy policy, put into the site's frame |
+| `manual/en.html` | the versioned English complete manual, rendered by `src/manual.mjs` at `/docs/manual/` |
 
 ## Writing documentation
 
@@ -80,6 +81,8 @@ Old addresses (`https://openomsi.org/#/docs/USER_GUIDE`) are sent to their new p
 `assets/js/legacy.js`, which the build writes from the document list.
 
 A renamed or merged document keeps its old address: `MOVED_DOCS` and `MOVED_PAGES` in `src/config.mjs` write a redirect page for it.
+
+The complete manual is a separate versioned reference in `manual/en.html`. Keep its HTML content separate from the site theme; update the edition metadata in `src/manual.mjs` when replacing it. Other languages can be added as separate content files later.
 
 ## Releases and issues
 
