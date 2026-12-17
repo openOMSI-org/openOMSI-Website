@@ -188,8 +188,9 @@ and preventing abuse. Multiplayer is optional; not hosting an online session avo
 <p><strong>Public server list.</strong> A server owner can choose to list their server in the project's public server
 list (a Cloudflare Worker). The list shows the server's name, message, map, player count, version and address. When
 the server has no tunnel, that address is the IP address the server registered from, and it is shown publicly. The
-list keeps only the server's information, in memory, and forgets a server 3 minutes after its last heartbeat.
-Separately, it keeps a hash of the sender's IP address for rate limiting.</p>
+list keeps the server's information and a hash of the sender's IP address, used to limit abuse, in a Cloudflare
+Durable Object. It forgets a server when the server leaves the list, or 3 minutes after its last heartbeat. A server
+that the list could not reach is not shown, and is forgotten 15 minutes after its last heartbeat.</p>
 <p>Other players and server operators therefore receive information needed for multiplayer. openOMSI cannot control
 how independently operated servers or other players handle it. Do not use your real name as your driver name if you
 do not want other players to see it.</p>
@@ -303,7 +304,7 @@ services, also review their privacy information if this matters to you.</p>
 <p>Personal information should not be kept longer than reasonably necessary for its purpose:</p>
 <ul>
   <li>presence sessions expire about 45 minutes after the last message;</li>
-  <li>public server list entries expire 3 minutes after the server's last heartbeat;</li>
+  <li>public server list entries expire 3 minutes after the server's last heartbeat, or 15 minutes for a server that could not be reached;</li>
   <li>backup tunnel rate-limit entries are intended to expire after one hour; tunnel records, which include the hash of the host's IP address, are removed on closure or automated cleanup, subject to service availability;</li>
   <li>local game information, including logs, stays under your control on your device;</li>
   <li>multiplayer information exists for the session; uploaded vehicle files are kept by a server for up to 30 days after
