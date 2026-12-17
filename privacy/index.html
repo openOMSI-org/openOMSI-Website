@@ -26,7 +26,7 @@
 <main>
 <p><a href="../">openOMSI</a></p>
 <h1>Privacy Policy</h1>
-<p class="muted">Last updated: 16 December 2026. Applies to openOMSI on every platform (Windows, macOS, Linux, Android, iPhone and iPad), to openomsi.org, to project-operated online services, and to community services and forms.</p>
+<p class="muted">Last updated: 17 December 2026. Applies to openOMSI on every platform (Windows, macOS, Linux, Android, iPhone and iPad), to openomsi.org, to project-operated online services, and to community services and forms.</p>
 
 <p>openOMSI is an independent, open-source project. It has no advertising, does not sell personal information,
 and does not use personal information for advertising or commercial profiling.</p>
@@ -35,7 +35,9 @@ screenshots, logs and the OMSI 2 content you add, stays on your device. The sect
 something leaves it.</p>
 
 <h2>1. Who is responsible for your data?</h2>
-<p>openOMSI is an independent open-source project operated by its project owner in the United States.</p>
+<p>openOMSI is an independent open-source project operated by its maintainers. Its online services (the "Playing now"
+counter, the public server list and the backup tunnels) are run by a project maintainer in France, through that
+maintainer's Cloudflare account.</p>
 <p>For privacy questions or requests, contact the openOMSI team by opening a private support ticket on the
 <a href="https://discord.gg/openomsi">official openOMSI Discord server</a>.</p>
 <p>Please do not post personal information, or privacy requests containing personal information, in public Discord
@@ -51,7 +53,7 @@ home folder on desktop systems).</p>
 
 <h3>"Playing now" counter</h3>
 <p>While the game is running, openOMSI tells the project's presence service that another copy of the game is being
-played. About every 10 minutes, it sends:</p>
+played. About every 20 minutes (every 10 minutes in version 0.3.61 and earlier), it sends:</p>
 <ul>
   <li>a random session identifier of 32 hexadecimal characters, made anew each time the game starts and not stored on your device;</li>
   <li>the openOMSI version; and</li>
@@ -61,7 +63,7 @@ played. About every 10 minutes, it sends:</p>
 content, map, vehicle or information about what you are playing.</p>
 <p>The service runs on Cloudflare Workers with a Cloudflare Durable Object. Active sessions are kept in memory only;
 openOMSI does not write them to persistent storage. A session is removed as soon as the game says goodbye, or
-automatically 25 minutes after its last message. If the Durable Object restarts, its session list is lost.</p>
+automatically 45 minutes after its last message. If the Durable Object restarts, its session list is lost.</p>
 <p>The openOMSI Worker does not read or record your IP address. Your connection does pass through Cloudflare's
 network, and Cloudflare may process network and request information, including IP addresses, to provide its
 infrastructure and security services.</p>
@@ -174,10 +176,13 @@ player or dedicated server; the backup service does not run the game simulation.
 SHA-256 hash of it in a Cloudflare Durable Object to limit abuse and manage capacity. This is pseudonymized
 information, not anonymous information. It also stores temporary tunnel identifiers, creation and probe times,
 connection health indicators and a hash of the tunnel's closing credential. It periodically requests the
-host's status endpoint to identify abandoned tunnels. Rate-limit entries are intended to expire one hour after
-the relevant requests; tunnel records and DNS entries are removed on closure or automated cleanup, which can
-be delayed by failed requests or service outages. Cloudflare may separately process network and request
-information under its own <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>.</p>
+host's status endpoint to identify abandoned tunnels, and keeps only whether a game answered. The hash of the
+address is kept in the tunnel's record while that record exists, and in rate-limit entries intended to expire one
+hour after the relevant requests. Tunnel records and DNS entries are removed on closure or automated cleanup, which
+can be delayed by failed requests or service outages.</p>
+<p>Cloudflare also makes the public IP address of the computer running the tunnel available to the maintainer whose
+Cloudflare account runs the service. The backup service does not store that address itself. Cloudflare may
+separately process network and request information under its own <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>.</p>
 <p>Where applicable, the project relies on its legitimate interest in providing reliable multiplayer connectivity
 and preventing abuse. Multiplayer is optional; not hosting an online session avoids requesting a backup tunnel.</p>
 <p><strong>Public server list.</strong> A server owner can choose to list their server in the project's public server
@@ -297,9 +302,9 @@ services, also review their privacy information if this matters to you.</p>
 <h2>11. How long information is kept</h2>
 <p>Personal information should not be kept longer than reasonably necessary for its purpose:</p>
 <ul>
-  <li>presence sessions expire at most about 25 minutes after the last message;</li>
+  <li>presence sessions expire about 45 minutes after the last message;</li>
   <li>public server list entries expire 3 minutes after the server's last heartbeat;</li>
-  <li>backup tunnel rate-limit entries are intended to expire after one hour; tunnel records are removed on closure or automated cleanup, subject to service availability;</li>
+  <li>backup tunnel rate-limit entries are intended to expire after one hour; tunnel records, which include the hash of the host's IP address, are removed on closure or automated cleanup, subject to service availability;</li>
   <li>local game information, including logs, stays under your control on your device;</li>
   <li>multiplayer information exists for the session; uploaded vehicle files are kept by a server for up to 30 days after
     their last use by default, and independently operated servers set their own logging and ban practices;</li>
