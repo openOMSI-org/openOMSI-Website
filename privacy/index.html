@@ -26,7 +26,7 @@
 <main>
 <p><a href="../">openOMSI</a></p>
 <h1>Privacy Policy</h1>
-<p class="muted">Last updated: 17 December 2026. Applies to openOMSI on every platform (Windows, macOS, Linux, Android, iPhone and iPad), to openomsi.org, to project-operated online services, and to community services and forms.</p>
+<p class="muted">Last updated: 22 December 2026. Applies to openOMSI on every platform (Windows, macOS, Linux, Android, iPhone and iPad), to openomsi.org, to project-operated online services, and to community services and forms.</p>
 
 <p>openOMSI is an independent, open-source project. It has no advertising, does not sell personal information,
 and does not use personal information for advertising or commercial profiling.</p>
@@ -183,6 +183,16 @@ can be delayed by failed requests or service outages.</p>
 <p>Cloudflare also makes the public IP address of the computer running the tunnel available to the maintainers
 with access to the Cloudflare account that runs the service. The backup service does not store that address itself. Cloudflare may
 separately process network and request information under its own <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>.</p>
+<p><strong>openOMSI relay.</strong> When players cannot connect directly, a session may pass through the project's own
+relay at <code>relay.openomsi.net</code>, if the host has turned it on. It is a server in Barcelona, Spain, hosted by
+CubePath and run by a project maintainer in France. The relay passes the session's data on (positions, chat, voice and
+files) and does not store it. It processes the IP addresses and ports of the host and the players to deliver that data,
+to limit abuse and to tell the host who joins, as in a direct connection. It holds them in memory only: a player's until
+2 minutes after their last message, a host's until 45 seconds after its last one. Its log holds, for each session, a
+shortened random number, the port, the duration and the amount of data, and no IP address, for up to one month. The
+machine's own security log, also kept for up to one month, notes the addresses of those who try to log in to the server
+or to reach a closed port, which playing does not do. The game's data is not end-to-end encrypted. The relay's source
+code and settings are <a href="https://github.com/openOMSI-org/openOMSI/tree/main/crates/omsi-relay">public</a>.</p>
 <p>Where applicable, the project relies on its legitimate interest in providing reliable multiplayer connectivity
 and preventing abuse. Multiplayer is optional; not hosting an online session avoids requesting a backup tunnel.</p>
 <p><strong>Public server list.</strong> A server owner can choose to list their server in the project's public server
@@ -285,6 +295,7 @@ interest in running and protecting its community and services.</p>
   <li>Microsoft (WebView2 on Windows);</li>
   <li>jsDelivr (website);</li>
   <li>ntfy.sh (multiplayer relay);</li>
+  <li>CubePath (hosting of the openOMSI relay);</li>
   <li>aviationweather.gov and Tomorrow.io (weather);</li>
   <li>radio broadcasters, MileZero and Apple iTunes search (radio); and</li>
   <li>multiplayer server operators.</li>
@@ -295,7 +306,7 @@ legal obligations. openOMSI does not control their independent processing.</p>
 
 <h2>10. International data transfers</h2>
 <p>openOMSI is an international project and uses services operated in several countries, so information you provide or
-that an online feature needs may be processed outside your country, including in France, Brazil and the United States. Where data
+that an online feature needs may be processed outside your country, including in France, Spain, Brazil and the United States. Where data
 protection laws set requirements for international transfers, the relevant provider or controller is responsible for
 the safeguards required for the processing it performs. Because many features connect directly to independent
 services, also review their privacy information if this matters to you.</p>
@@ -306,6 +317,7 @@ services, also review their privacy information if this matters to you.</p>
   <li>presence sessions expire about 45 minutes after the last message;</li>
   <li>public server list entries expire 3 minutes after the server's last heartbeat, or 15 minutes for a server that could not be reached;</li>
   <li>backup tunnel rate-limit entries are intended to expire after one hour; tunnel records, which include the hash of the host's IP address, are removed on closure or automated cleanup, subject to service availability;</li>
+  <li>the openOMSI relay forgets a player's IP address 2 minutes after their last message and a host's after 45 seconds; its log, without IP addresses, and its machine's security log are kept for up to one month;</li>
   <li>local game information, including logs, stays under your control on your device;</li>
   <li>multiplayer information exists for the session; uploaded vehicle files are kept by a server for up to 30 days after
     their last use by default, and independently operated servers set their own logging and ban practices;</li>
