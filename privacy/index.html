@@ -192,7 +192,8 @@ to limit abuse and to tell the host who joins, as in a direct connection. It hol
 shortened random number, the port, the duration and the amount of data, and no IP address, for up to one month. The
 machine's own security log, also kept for up to one month, notes the addresses of those who try to log in to the server
 or to reach a closed port, which playing does not do. Since network protocol 20, the session's data is
-encrypted between each player and the host, so the relay cannot read it; the host can. The relay sees IP addresses, times
+encrypted between each player and the host, so the relay cannot read it; the host can
+(X25519 key agreement, ChaCha20-Poly1305 encryption, Ed25519 host signature). The relay sees IP addresses, times
 and the amount of data. The relay's source
 code and settings are <a href="https://github.com/openOMSI-org/openOMSI/tree/main/crates/omsi-relay">public</a>.</p>
 <p>Where applicable, the project relies on its legitimate interest in providing reliable multiplayer connectivity
