@@ -229,6 +229,7 @@ function footer() {
     <div class="footer-base">
       <p>An independent project, not affiliated with the makers of OMSI&nbsp;2. OMSI&nbsp;2 is required to play.
       <a href="https://github.com/${REPO}/blob/main/LICENSE">GNU AGPL v3</a> · <a href="${u("privacy/")}">Privacy</a> · <a href="https://www.flaticon.com/uicons">Uicons by Flaticon</a></p>
+      <a class="footer-host" href="https://cubepath.com/?utm_source=openomsi&amp;utm_medium=referral&amp;utm_campaign=opensource" rel="noopener">Multiplayer relay hosted on <img src="${u("assets/img/cubepath.png")}" width="79" height="18" alt="CubePath" loading="lazy"></a>
     </div>
   </div>
 </footer>
