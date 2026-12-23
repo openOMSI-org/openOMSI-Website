@@ -786,6 +786,10 @@ html[data-os="android"] .dl-cell[data-os="android"] .dl-main:hover { background:
 }
 
 
+.store-badge { display: inline-block; margin: 12px 0; line-height: 0; }
+.store-badge img { width: 144px; height: auto; }
+.store-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin-top: 12px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+
 /* ---- the visitor's system (html[data-os], set by theme.js before the first paint) ------------- */
 .hero-dl { display: none; }
 .hero-dl[data-for="any"] { display: flex; }

@@ -1,6 +1,6 @@
 // The pages themselves, as plain template strings.
 
-import { DEVELOPER_SUPPORT, DISCORD, PLATFORMS, REPO, SERVERS, VERIFIED_SERVERS, VERIFY_CHANNEL } from "./config.mjs";
+import { APP_STORE, DEVELOPER_SUPPORT, DISCORD, PLATFORMS, REPO, SERVERS, VERIFIED_SERVERS, VERIFY_CHANNEL } from "./config.mjs";
 import { esc } from "./md.mjs";
 import { COMMUNITY_INVITE } from "./config.mjs";
 import { MORE, brandMark, pageShell, u } from "./layout.mjs";
@@ -14,6 +14,8 @@ const NEEDS_OMSI = `<b>You need OMSI&nbsp;2 installed first.</b> openOMSI has no
 vehicles and files of your OMSI&nbsp;2 install and won't start without it. Nothing in your OMSI&nbsp;2 folder is ever changed.
 On a phone or tablet? See <a href="${u("mobile/")}">Play on your phone</a>.`;
 
+const appStore = () => `<a class="store-badge" href="${APP_STORE}" rel="noopener"><img src="${u("assets/img/app-store.svg")}" width="144" height="48" alt="Download on the App Store"></a>`;
+
 // ------------------------------------------------------------------------------------------------
 export function homePage(ctx) {
   const { groups } = ctx;
@@ -24,11 +26,12 @@ export function homePage(ctx) {
 <section class="wrap hero2" aria-labelledby="h-hero">
   <p class="hero-meta"><span id="home-version">${dl.version}</span><span id="home-players" hidden></span><span class="warn">Early development, expect bugs</span></p>
   <h1 id="h-hero" class="hero-title">OMSI&nbsp;2, rebuilt from scratch in Rust.</h1>
-  <p class="hero-lead">Your OMSI&nbsp;2 maps, buses and mods run unchanged on a new 64-bit engine. Windows, macOS, Linux and Android.</p>
+  <p class="hero-lead">Your OMSI&nbsp;2 maps, buses and mods run unchanged on a new 64-bit engine. Windows, macOS, Linux, Android, iPhone and iPad.</p>
   <div class="hero-actions">
     <div class="hero-dls" id="hero-download">${dl.button}</div>
     <a class="btn pill-quiet" href="${u("docs/")}">Read the docs</a>
   </div>
+  <div class="store-line">${appStore()}<span>For iPhone and iPad.<br>Needs iOS&nbsp;18.0 or iPadOS&nbsp;18.0, or newer.</span></div>
   <p class="hero-note">You still need OMSI&nbsp;2 installed. openOMSI ships no game content and never touches your OMSI&nbsp;2 folder.</p>
 </section>
 
@@ -40,7 +43,7 @@ export function homePage(ctx) {
   ${tile(u("docs/driving/"), "Timetables, ticket sales, passengers and AI traffic work like in OMSI&nbsp;2.", "Driving")}
   ${tile(u("docs/rail/"), "Trams, metros and trains, plus trolleybuses that really run on the overhead wire.", "Rail and trolleybuses")}
   ${tile(u("docs/server/"), "Drive together over LAN or on a headless dedicated server.", "Multiplayer", "wide dark")}
-  ${tile(u("docs/android/"), "The full game on Android phones. On Windows, drive in an OpenXR headset.", "Android and VR")}
+  ${tile(u("mobile/"), "The full game on Android, iPhone and iPad. On Windows, drive in an OpenXR headset.", "Mobile and VR")}
   ${tile(u("docs/modding/"), "PBR materials, 16K textures and plugins in Lua, WebAssembly or as DLLs.", "Modding", "wide")}
 </section>
 
@@ -121,7 +124,7 @@ export function downloadPage(beta, ctx) {
     <h2 id="h-mobile">Phones and tablets</h2>
     <p>The app has no game content: you copy the OMSI&nbsp;2 folder of your PC onto the phone or tablet, or download it with the Steam account that owns it. <a href="${u("mobile/")}">Play on your phone</a> explains it step by step.</p>
     <ul class="tight">
-      <li id="get-ios"><b>iPhone and iPad</b> (iOS / iPadOS 18 or newer): coming soon on the App Store.</li>
+      <li id="get-ios"><b>iPhone and iPad</b> (iOS / iPadOS 18.0 or newer): free on the App Store.<br>${appStore()}</li>
       <li><b>Android</b> (8.0 or newer, arm64): the <code>.apk</code> in the <a href="#get-android">table above</a>.</li>
     </ul>
   </section>
@@ -151,7 +154,7 @@ export function downloadPage(beta, ctx) {
       <div id="os-android"><h3>${OS_ICONS.Android}Android</h3>
         <p>Install the <code>.apk</code> and allow access to all files. Then copy your whole OMSI&nbsp;2 folder to <code>openOMSI/OMSI 2</code> on the phone. Details in <a href="${u("mobile/")}">Play on your phone</a> and the <a href="${u("docs/android/")}">Android guide</a>.</p></div>
       <div id="os-ios"><h3>iPhone and iPad</h3>
-        <p>Coming soon on the App Store. Once installed, copy your whole OMSI&nbsp;2 folder into openOMSI: see <a href="${u("mobile/")}">Play on your phone</a>.</p></div>
+        <p>Install openOMSI from the <a href="${APP_STORE}" rel="noopener">App Store</a>, which also keeps it up to date. Then copy your whole OMSI&nbsp;2 folder into openOMSI: see <a href="${u("mobile/")}">Play on your phone</a>.</p></div>
     </div>
     <h3>Mods and updates</h3>
     <ul class="tight">
@@ -164,7 +167,7 @@ export function downloadPage(beta, ctx) {
 </main>`;
   return pageShell({
     title: beta ? "Beta downloads" : "Download",
-    description: beta ? "Beta builds of openOMSI for testing." : "Download openOMSI for Windows, macOS, Linux and Android.",
+    description: beta ? "Beta builds of openOMSI for testing." : "Download openOMSI for Windows, macOS, Linux, Android, iPhone and iPad.",
     path: beta ? "/download/beta/" : "/download/",
     body,
     scripts: ["data.js", "dynamic.js"],
@@ -184,7 +187,7 @@ export function mobilePage(ctx) {
 
 <h2 id="install">2. Install openOMSI</h2>
 <ul>
-  <li><b>iPhone and iPad</b> (iOS / iPadOS 18 or newer): coming soon on the App Store.</li>
+  <li><b>iPhone and iPad</b> (iOS / iPadOS 18.0 or newer): get openOMSI on the App Store. It is free.<br>${appStore()}</li>
   <li><b>Android</b> (8.0 or newer, arm64): download the <code>.apk</code> from <a href="${u("download/#get-android")}">Download</a> and open it. Allow installing apps from this source, then, when openOMSI starts, allow <b>access to all files</b>.</li>
 </ul>
 

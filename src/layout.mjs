@@ -14,7 +14,7 @@ export const u = (p) => BASE + String(p).replace(/^\//, "");
 
 export function pageShell({ title, description, path: pagePath, body, bodyClass = "", head = "", scripts = [], assetVersion = "0", noindex = false }) {
   const full = title ? `${title} · openOMSI` : "openOMSI: OMSI 2 recreated from scratch in Rust";
-  const desc = description || "openOMSI is OMSI 2 recreated from scratch in Rust: your maps, buses and mods on a new 64-bit engine for Windows, macOS, Linux and Android.";
+  const desc = description || "openOMSI is OMSI 2 recreated from scratch in Rust: your maps, buses and mods on a new 64-bit engine for Windows, macOS, Linux, Android, iPhone and iPad.";
   const canonical = SITE_URL + (pagePath || "/");
   const v = `?v=${assetVersion}`;
   return `<!doctype html>
@@ -72,6 +72,7 @@ const NAV = [
     { href: "download/#get-macos", label: "macOS", text: "Apple silicon and Intel", icon: "macOS" },
     { href: "download/#get-linux", label: "Linux", text: "x86-64 and ARM64", icon: "Linux" },
     { href: "download/#get-android", label: "Android", text: "arm64, Android 8.0+", icon: "Android" },
+    { href: "download/#get-ios", label: "iPhone and iPad", text: "App Store, iOS 18.0+", icon: "macOS" },
     { href: "mobile/", label: "Play on your phone", text: "iPhone, iPad and Android" },
     { href: "download/beta/", label: "Beta", text: "Get changes early" },
     { href: "download/#h-server", label: "Dedicated server", text: "Windows and Linux" },
