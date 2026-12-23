@@ -3,6 +3,7 @@
 
 export const REPO = "openOMSI-org/openOMSI";
 export const PRESENCE = "https://presence.openomsi.org";
+export const APP_STORE = "https://apps.apple.com/app/id6846588736";
 export const DISCORD = "https://discord.gg/openomsi";
 // Individual developer support links, matching FUNDING.yml in the game repository.
 export const DEVELOPER_SUPPORT = [
