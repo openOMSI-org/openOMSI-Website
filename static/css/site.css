@@ -278,6 +278,8 @@ ul.tight { padding-left: 1.2em; } ul.tight li { margin: 0.6em 0; }
 .footer-base { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px 32px; margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--line); }
 .footer-base p { margin: 0; max-width: 70ch; color: var(--muted); font-size: 13.5px; }
 .footer-base a { font-size: inherit; color: var(--text-2); text-decoration: underline; }
+.footer-base .footer-host { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12.5px; text-decoration: none; }
+.footer-host img { box-sizing: content-box; padding: 2px 5px; border-radius: 6px; background: #fff; }
 
 /* ---- plain tables ------------------------------------------------------------------------- */
 table { border-collapse: collapse; width: 100%; font-size: 14.5px; }

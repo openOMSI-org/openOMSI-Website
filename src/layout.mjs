@@ -72,6 +72,7 @@ const NAV = [
     { href: "download/#get-macos", label: "macOS", text: "Apple silicon and Intel", icon: "macOS" },
     { href: "download/#get-linux", label: "Linux", text: "x86-64 and ARM64", icon: "Linux" },
     { href: "download/#get-android", label: "Android", text: "arm64, Android 8.0+", icon: "Android" },
+    { href: "mobile/", label: "Play on your phone", text: "iPhone, iPad and Android" },
     { href: "download/beta/", label: "Beta", text: "Get changes early" },
     { href: "download/#h-server", label: "Dedicated server", text: "Windows and Linux" },
   ] },
@@ -229,6 +230,7 @@ function footer() {
     <div class="footer-base">
       <p>An independent project, not affiliated with the makers of OMSI&nbsp;2. OMSI&nbsp;2 is required to play.
       <a href="https://github.com/${REPO}/blob/main/LICENSE">GNU AGPL v3</a> · <a href="${u("privacy/")}">Privacy</a> · <a href="https://www.flaticon.com/uicons">Uicons by Flaticon</a></p>
+      <a class="footer-host" href="https://cubepath.com/?utm_source=openomsi&amp;utm_medium=referral&amp;utm_campaign=opensource" rel="noopener">Multiplayer relay hosted on <img src="${u("assets/img/cubepath.png")}" width="79" height="18" alt="CubePath" loading="lazy"></a>
     </div>
   </div>
 </footer>
