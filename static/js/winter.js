@@ -114,6 +114,8 @@
   };
   const close = () => { store.set(KEY, "1"); shut(); };
   d.querySelector("[data-close]").addEventListener("click", close);
+  // following the link counts as seen too (the middle button fires auxclick only)
+  for (const type of ["click", "auxclick"]) d.querySelector("a").addEventListener(type, (e) => { if (e.button < 2) close(); });
   d.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
   d.addEventListener("click", (e) => { if (e.target === d) close(); });
   document.body.append(d);
