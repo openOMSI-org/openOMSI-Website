@@ -23,11 +23,11 @@ export function manualPage(source, ctx) {
   const body = `<main id="main" class="wrap page manual-page">
     <div class="crumbs"><a href="${u("docs/")}">Docs</a> <i>/</i> <span>Complete manual</span></div>
     <header class="doc-head manual-head">
-      <p class="manual-meta">Official material · English · Edition of December 13, 2026</p>
+      <p class="manual-meta">Official material · English · Edition of December 24, 2026</p>
       <h1>openOMSI Complete Manual</h1>
       <p class="lead">Use, administration and development</p>
       <p>Installation, driving, multiplayer, server, mods and troubleshooting, with a quick guide for players and content creators and a dictionary of every game option.</p>
-      <p class="manual-version">Stable 0.3.60 / 0.3.60.1</p>
+      <p class="manual-version">Stable 0.3.62 · Betas 0.3.63 and 0.3.64</p>
     </header>
     <div class="manual-layout">
       <aside class="manual-toc" id="manual-contents" aria-label="Manual navigation">${toc[1]}</aside>
