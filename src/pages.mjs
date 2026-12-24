@@ -38,7 +38,7 @@ export function homePage(ctx) {
 <section class="wrap tiles" aria-label="What it does">
   ${tile(u("docs/formats/"), "Existing maps, buses and mods work without converting anything.", "Compatibility", "wide")}
   ${tile(u("docs/architecture/"), "64-bit, so the 2&nbsp;GB memory limit is gone. Renders with Vulkan, Metal or DirectX&nbsp;12.", "Engine")}
-  ${tile(u("docs/graphics/"), "Four graphics modes, from Vanilla up to ray-traced Enhanced+.", "Graphics")}
+  ${tile(u("docs/graphics/"), "Three graphics modes, from Vanilla up to Enhanced with real-time ray tracing.", "Graphics")}
   ${tile(u("docs/launcher/"), "Pick the map, line, tour and bus on one screen.", "Launcher")}
   ${tile(u("docs/driving/"), "Timetables, ticket sales, passengers and AI traffic work like in OMSI&nbsp;2.", "Driving")}
   ${tile(u("docs/rail/"), "Trams, metros and trains, plus trolleybuses that really run on the overhead wire.", "Rail and trolleybuses")}

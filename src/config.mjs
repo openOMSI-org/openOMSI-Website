@@ -32,6 +32,7 @@ export const DOC_GROUPS = [
     docs: [
       { file: "GETTING_STARTED", title: "Getting started", summary: "Install openOMSI, point it at OMSI 2 and drive your first bus." },
       { file: "DRIVING", title: "Driving", summary: "Keys, cameras, starting a bus, doors, tickets and the timetable." },
+      { file: "PHYSICS_MODES", title: "Road physics", summary: "OMSI 2's driving model, and why the realistic one is withdrawn for now." },
       { file: "LAUNCHER", title: "Launcher and settings", summary: "Every screen of the launcher and every setting, page by page." },
       { file: "TROUBLESHOOTING", title: "Troubleshooting", summary: "Slow frames, a version that does not start, logs and bug reports." },
     ],
@@ -50,6 +51,7 @@ export const DOC_GROUPS = [
       { file: "VR", title: "Virtual reality", summary: "Drive in an OpenXR headset on Windows." },
       { file: "triple-screen", title: "Triple screen", summary: "Three projections for a three-monitor setup." },
       { file: "THEMES", title: "Interface themes", summary: "Colours and looks of the game's own screens." },
+      { file: "LOADING_SCREEN", title: "Loading screen", summary: "The loading picture, its community photos and your own backgrounds." },
       { file: "ADDONS", title: "Add-ons", summary: "Tools and content collections others make for openOMSI." },
       { file: "COMMAND_LINE", title: "Command line", summary: "Every flag of the game, and the developer tools in the window." },
     ],
@@ -62,6 +64,8 @@ export const DOC_GROUPS = [
       { file: "MULTIPLAYER", title: "Playing together", summary: "Host a session, join one, and what the players share." },
       { file: "SERVER", title: "Dedicated server", summary: "Run a map without a window: setup, configuration, administration, bans." },
       { file: "VOICE", title: "Voice chat", summary: "Push-to-talk between players in a session." },
+      { file: "RELAY", title: "The relay", summary: "What the relay passes on, how sessions are encrypted and what it keeps." },
+      { file: "OFFICIAL_PLAYER_BADGES", title: "Official player badge", summary: "What the blue check beside a player name means." },
       { file: "TRAFFIC_TABLE", title: "The traffic table", summary: "How the host's AI vehicles go over the network." },
       { file: "FREETEX_SYNC", title: "Freetex images", summary: "How a vehicle's own pictures reach other players." },
     ],
@@ -72,6 +76,7 @@ export const DOC_GROUPS = [
     blurb: "Timetables, trams, metros, trolleybuses.",
     docs: [
       { file: "ROUTES", title: "How routes work", summary: "Timetables, chrono scenarios, HOF files and IBIS, as OMSI 2 runs them." },
+      { file: "STOP_LABELS", title: "Stop labels", summary: "Write out what a stop's sign says, from the timetable." },
       { file: "TRANSPORT_MODES", title: "Transport modes", summary: "Which vehicles a map is for: bus, tram, metro, train." },
       { file: "TRANSPORT_FORMATS", title: "Transport folder", summary: "Stations, routes, wires, switches, depots and signals as text files." },
       { file: "RAIL", title: "Trams, metros and trains", summary: "Vehicle classes, track rules and a map's openomsi-rail.cfg." },
