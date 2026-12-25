@@ -5,6 +5,13 @@ export const REPO = "openOMSI-org/openOMSI";
 export const PRESENCE = "https://presence.openomsi.org";
 export const APP_STORE = "https://apps.apple.com/app/id6846588736";
 export const DISCORD = "https://discord.gg/openomsi";
+// The tutorials on YouTube. `img` is static/img/video-<img>.webp: YouTube is only asked when someone opens a video.
+export const VIDEOS = {
+  iphone: { id: "VZTSd5qt8XM", title: "Install OMSI 2 on iPhone and iPad", length: "2:09", img: "install-iphone" },
+  android: { id: "ThmUnmNsXYg", title: "Install OMSI 2 on Android", length: "2:12", img: "install-android" },
+  modsPhone: { id: "MfB2Rog-xnk", title: "Add buses and maps on iPhone and Android", length: "1:44", img: "mods-phone" },
+  modsPc: { id: "nVviHThnEM0", title: "Add buses and maps on PC", length: "1:26" },
+};
 // Individual developer support links, matching FUNDING.yml in the game repository.
 export const DEVELOPER_SUPPORT = [
   { name: "Isaac", url: "https://buymeacoffee.com/isaacsa2" },
