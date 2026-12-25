@@ -1,6 +1,6 @@
 // The pages themselves, as plain template strings.
 
-import { APP_STORE, DEVELOPER_SUPPORT, DISCORD, PLATFORMS, REPO, SERVERS, VERIFIED_SERVERS, VERIFY_CHANNEL } from "./config.mjs";
+import { APP_STORE, DEVELOPER_SUPPORT, DISCORD, PLATFORMS, REPO, SERVERS, VERIFIED_SERVERS, VERIFY_CHANNEL, VIDEOS } from "./config.mjs";
 import { esc } from "./md.mjs";
 import { COMMUNITY_INVITE } from "./config.mjs";
 import { MORE, brandMark, pageShell, u } from "./layout.mjs";
@@ -152,13 +152,15 @@ export function downloadPage(beta, ctx) {
           <tr><td>Fedora</td><td><code>webkit2gtk4.1</code></td></tr>
           <tr><td>Arch</td><td><code>webkit2gtk-4.1</code></td></tr></tbody></table></div>
       <div id="os-android"><h3>${OS_ICONS.Android}Android</h3>
-        <p>Install the <code>.apk</code> and allow access to all files. Then copy your whole OMSI&nbsp;2 folder to <code>openOMSI/OMSI 2</code> on the phone. Details in <a href="${u("mobile/")}">Play on your phone</a> and the <a href="${u("docs/android/")}">Android guide</a>.</p></div>
+        <p>Install the <code>.apk</code> and allow access to all files. Then copy your whole OMSI&nbsp;2 folder to <code>openOMSI/OMSI 2</code> on the phone. Details in <a href="${u("mobile/")}">Play on your phone</a> and the <a href="${u("docs/android/")}">Android guide</a>.</p>
+        <p>${videoLink(VIDEOS.android)}</p></div>
       <div id="os-ios"><h3>iPhone and iPad</h3>
-        <p>Install openOMSI from the <a href="${APP_STORE}" rel="noopener">App Store</a>, which also keeps it up to date. Then copy your whole OMSI&nbsp;2 folder into openOMSI: see <a href="${u("mobile/")}">Play on your phone</a>.</p></div>
+        <p>Install openOMSI from the <a href="${APP_STORE}" rel="noopener">App Store</a>, which also keeps it up to date. Then copy your whole OMSI&nbsp;2 folder into openOMSI: see <a href="${u("mobile/")}">Play on your phone</a>.</p>
+        <p>${videoLink(VIDEOS.iphone)}</p></div>
     </div>
     <h3>Mods and updates</h3>
     <ul class="tight">
-      <li>Add mods on the launcher's <b>Mods</b> page (folders, <code>.zip</code>, <code>.7z</code> and <code>.rar</code> all work), or drop them into the <code>Mods</code> folder next to the game. Your OMSI&nbsp;2 folder stays untouched.</li>
+      <li>Add mods on the launcher's <b>Mods</b> page (folders, <code>.zip</code>, <code>.7z</code> and <code>.rar</code> all work), or drop them into the <code>Mods</code> folder next to the game. Your OMSI&nbsp;2 folder stays untouched. ${videoLink(VIDEOS.modsPc)}, or see <a href="${u("mobile/#mods")}">how to do it on a phone</a>.</li>
       <li>The launcher checks for updates when it starts. Choose Stable or Beta under <b>Settings, General, Updates</b>. If no update shows up, download it here or from <a id="dl-github" href="${rel?.html_url || `https://github.com/${REPO}/releases/latest`}">GitHub</a>.</li>
       <li>Every release has a <code>SHA256SUMS</code> file with checksums for all its files.</li>
       <li>Version numbers follow <code>MAJOR.MINOR.PATCH</code>, see <a href="${u("docs/versioning/")}">Versioning</a>. Older versions are on <a href="${u("releases/")}">Releases</a>.</li>
@@ -175,10 +177,14 @@ export function downloadPage(beta, ctx) {
   });
 }
 
+const videoUrl = (v) => `https://youtu.be/${v.id}`;
+const videoLink = (v) => `<a href="${videoUrl(v)}" rel="noopener">Watch the video</a> (${v.length})`;
+const videoCard = (v) => `<a class="video" href="${videoUrl(v)}" rel="noopener"><span class="video-shot"><img src="${u(`assets/img/video-${v.img}.webp`)}" width="800" height="450" alt="" loading="lazy"></span><span class="video-text"><b>${v.title}</b><span>Video on YouTube, ${v.length}</span></span></a>`;
+
 export function mobilePage(ctx) {
   const body = `<main id="main" class="wrap page prose-page"><article class="doc">
 <h1>Play on your phone</h1>
-<p>openOMSI runs on iPhone, iPad and Android, but the app ships no game content. It plays the maps, buses and files of <b>your own copy of OMSI&nbsp;2</b>, which you copy from a PC onto the phone or tablet. Three steps:</p>
+<p>openOMSI runs on iPhone, iPad and Android, but the app ships no game content. It plays the maps, buses and files of <b>your own copy of OMSI&nbsp;2</b>, which you copy from a PC onto the phone or tablet. Three steps, then <a href="#mods">buses and maps of your choice</a>:</p>
 
 <h2 id="own">1. Own OMSI&nbsp;2</h2>
 <p>OMSI&nbsp;2 is a Windows game, sold on Steam. You need a Steam account that owns it. There are two ways to get its files onto the phone: copy them from a PC install (step 3), or download them in the app with your Steam account (see <a href="#steam">below</a>).</p>
@@ -198,6 +204,7 @@ export function mobilePage(ctx) {
 <p>No PC needed. Sign in with Steam in the app to download the OMSI&nbsp;2 and DLC your account owns. It only works with an account that owns OMSI&nbsp;2, and the phone needs enough free space for the download.</p>
 
 <h3 id="copy-ios">iPhone and iPad</h3>
+${videoCard(VIDEOS.iphone)}
 <ul>
   <li><b>From a Mac:</b> connect the iPhone or iPad with a cable. In the Finder, select it in the sidebar, then <b>Files</b>. Drag the OMSI&nbsp;2 folder onto openOMSI.</li>
   <li><b>From a Windows PC:</b> install <b>Apple Devices</b> from the Microsoft Store (or iTunes). Connect the iPhone or iPad with a cable, open <b>Files</b> (<b>File Sharing</b> in iTunes) and drag the OMSI&nbsp;2 folder onto openOMSI.</li>
@@ -206,8 +213,20 @@ export function mobilePage(ctx) {
 <p>openOMSI finds the folder by itself once the copy is complete.</p>
 
 <h3 id="copy-android">Android</h3>
+${videoCard(VIDEOS.android)}
 <p>Put the folder at <code>openOMSI/OMSI 2</code> in the phone's internal storage. Use a USB cable, a file manager or a USB stick. openOMSI also finds it in <code>openOMSI/</code>, <code>Download/</code>, <code>Games/</code> or at the top of the internal storage. Anywhere else, open <b>Setup</b>, then <b>Browse</b>, pick the folder, then <b>Use this folder</b> and <b>Save</b>.</p>
+<p><b>If your app comes from Google Play</b>, it can only read its own folder. Copy OMSI&nbsp;2 to <code>Android/data/org.openomsi.game/files/OMSI 2</code> from a computer with a USB cable. In versions after 0.3.64 you can also do it on the phone, with Android's own Files app: it shows that folder as <b>openOMSI</b> in its side menu.</p>
 <p>More in the <a href="${u("docs/android/")}">Android guide</a> and the <a href="${u("docs/apple/")}">iPhone, iPad and Mac guide</a>.</p>
+
+<h2 id="mods">Add buses and maps</h2>
+<p>Download a mod for OMSI&nbsp;2 from a site you trust, as a <code>.zip</code>, <code>.7z</code> or <code>.rar</code>. No need to unpack it. Read the mod's page too: some maps need other add-ons.</p>
+${videoCard(VIDEOS.modsPhone)}
+<ul>
+  <li><b>iPhone and iPad:</b> in openOMSI, open <b>Mods</b>, scroll down to <b>Install a mod</b>, tap <b>Archive</b> and choose the file.</li>
+  <li><b>Android:</b> open <b>Mods</b>, tap <b>Choose archive</b>, open the <code>Download</code> folder and tap the file.</li>
+  <li><b>Android, app from Google Play:</b> open <b>Mods</b> and tap the folder button beside the Mods folder (in versions after 0.3.64). In the Files app, hold the file in <b>Downloads</b>, choose <b>Copy to</b>, then <b>openOMSI</b>, <b>Mods</b>, <b>Copy</b>. It is installed by itself.</li>
+</ul>
+<p>The new bus or map is then in the lists on <b>Drive</b>. More in the <a href="${u("docs/mods/")}">Mods guide</a>.</p>
 
 <h2 id="faq">Questions</h2>
 <h3>I don't have a PC</h3>
@@ -224,7 +243,7 @@ export function mobilePage(ctx) {
 </article></main>`;
   return pageShell({
     title: "Play on your phone",
-    description: "Play openOMSI on iPhone, iPad and Android: own OMSI 2 on a PC, install the app, copy your OMSI 2 folder to the phone.",
+    description: "Play openOMSI on iPhone, iPad and Android: own OMSI 2 on a PC, install the app, copy your OMSI 2 folder to the phone, add buses and maps.",
     path: "/mobile/", body, assetVersion: ctx.v,
   });
 }
