@@ -1,6 +1,6 @@
 // The pages themselves, as plain template strings.
 
-import { APP_STORE, DEVELOPER_SUPPORT, DISCORD, PLATFORMS, REPO, SERVERS, VERIFIED_SERVERS, VERIFY_CHANNEL, VIDEOS } from "./config.mjs";
+import { APP_STORE, DEVELOPER_SUPPORT, DISCORD, PLATFORMS, PLAY_STORE, REPO, SERVERS, VERIFIED_SERVERS, VERIFY_CHANNEL, VIDEOS } from "./config.mjs";
 import { esc } from "./md.mjs";
 import { COMMUNITY_INVITE } from "./config.mjs";
 import { MORE, brandMark, pageShell, u } from "./layout.mjs";
@@ -245,6 +245,26 @@ ${videoCard(VIDEOS.modsPhone)}
     title: "Play on your phone",
     description: "Play openOMSI on iPhone, iPad and Android: own OMSI 2 on a PC, install the app, copy your OMSI 2 folder to the phone, add buses and maps.",
     path: "/mobile/", body, assetVersion: ctx.v,
+  });
+}
+
+// ------------------------------------------------------------------------------------------------
+// openomsi.org/app: static/js/app.js sends phones on before this is drawn
+export function appPage(ctx) {
+  const android = ctx.onGooglePlay ? PLAY_STORE : u("download/#get-android");
+  const body = `<main id="main" class="wrap page">
+  <header class="page-head">
+    <h1>Get the app</h1>
+    <p class="lead">Which phone or tablet do you have? On a computer, see <a href="${u("download/")}">Download</a>.</p>
+    <p class="actions"><a class="btn primary" href="${APP_STORE}" rel="noopener">${OS_ICONS.macOS}iPhone and iPad: App Store</a>
+    <a class="btn primary" href="${android}" rel="noopener">${OS_ICONS.Android}Android: ${ctx.onGooglePlay ? "Google Play" : "download"}</a></p>
+  </header>
+</main>`;
+  return pageShell({
+    title: "Get the app",
+    description: "Get openOMSI for iPhone, iPad and Android.",
+    path: "/app/", body, noindex: true, assetVersion: ctx.v,
+    head: `<script src="${u("assets/js/app.js")}?v=${ctx.v}" data-ios="${APP_STORE}" data-android="${android}"></script>\n`,
   });
 }
 

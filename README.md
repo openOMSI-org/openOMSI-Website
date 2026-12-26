@@ -58,7 +58,7 @@ PR validation uses read-only repository permissions, does not use deployment cre
 | `src/pages.mjs`, `src/layout.mjs` | the page templates (plain template strings) |
 | `static/css/site.css` | the whole style sheet; the palette is the launcher's (`launcher/ui/styles.css`) |
 | `static/js/` | `theme.js` (before first paint), `site.js` (search, copy, filters), `dynamic.js` (GitHub data) |
-| `static/google-play-version.txt` | the version players can get on Google Play, read by the Play build of the game at its start; `0` until there is one. Change it only once that version is online for everyone |
+| `static/google-play-version.txt` | the version players can get on Google Play, read by the Play build of the game at its start; `0` until there is one. Change it only once that version is online for everyone: it also makes [openomsi.org/app](https://openomsi.org/app) send Android phones to Google Play instead of the APK |
 | `privacy/index.html` | the text of the privacy policy, put into the site's frame |
 | `manual/en.html` | the versioned English complete manual, rendered by `src/manual.mjs` at `/docs/manual/` |
 
