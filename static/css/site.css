@@ -141,7 +141,7 @@ kbd {
 .nav-drop b { display: block; font-weight: 600; font-size: 14.5px; }
 .nav-drop small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; font-weight: 400; }
 .nav-drop .os-ico { width: 20px; height: 20px; flex: none; }
-.dl-col[id] { scroll-margin-top: calc(var(--topbar-h) + 24px); }
+.dl-col[id], .dl-under[id] { scroll-margin-top: calc(var(--topbar-h) + 24px); }
 .search-btn {
   display: inline-flex; align-items: center; gap: 8px; min-width: 190px; height: 38px; padding: 0 16px 0 14px; margin-right: 4px;
   background: var(--surface); border: 0; border-radius: 999px;
@@ -446,6 +446,7 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 2px; }
 .dl-table.dl-c1 { grid-template-columns: minmax(0, 1fr); }
 .dl-col { display: grid; grid-row: span 3; grid-template-rows: subgrid; gap: 1px; }
 .dl-r1 .dl-col { grid-row: span 2; } .dl-r3 .dl-col { grid-row: span 4; }
+.dl-under { display: grid; grid-template-rows: auto 1fr; gap: 1px; }
 .dl-head { display: flex; align-items: center; gap: 10px; padding: 16px 20px; background: var(--surface); font-weight: 650; font-size: 17px; letter-spacing: -0.01em; }
 .dl-head .os-ico { width: 22px; height: 22px; flex: none; }
 .dl-cell.span2 { grid-row: span 2; } .dl-cell.span3 { grid-row: span 3; }
