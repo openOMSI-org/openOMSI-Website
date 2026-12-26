@@ -20,7 +20,7 @@ import { manualPage, manualSearchEntries, MANUAL_URL } from "./src/manual.mjs";
 import { OS_ICONS } from "./src/os-icons.mjs";
 import { UI_ICONS } from "./src/ui-icons.mjs";
 import {
-  docPage, docsIndexPage, downloadPage, mobilePage, homePage, issuesPage, morePage, notFoundPage, privacyPage, releasesPage, serversPage,
+  appPage, docPage, docsIndexPage, downloadPage, mobilePage, homePage, issuesPage, morePage, notFoundPage, privacyPage, releasesPage, serversPage,
 } from "./src/pages.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -46,7 +46,7 @@ copyDir(path.join(root, "assets/logos"), "assets/logos");
 fs.copyFileSync(path.join(root, "assets/icons/app/openomsi-256.png"), path.join(out, "assets/icon.png"));
 fs.copyFileSync(path.join(root, "assets/icons/app/openomsi.svg"), path.join(out, "assets/icon.svg"));
 const hash = crypto.createHash("sha1");
-for (const f of ["css/site.css", "css/manual.css", "js/site.js", "js/dynamic.js", "js/theme.js", "js/nav.js", ...(SEASON ? [`css/${SEASON}.css`, `js/${SEASON}.js`] : [])]) hash.update(fs.readFileSync(path.join(here, "static", f)));
+for (const f of ["css/site.css", "css/manual.css", "js/site.js", "js/dynamic.js", "js/theme.js", "js/nav.js", "js/app.js", ...(SEASON ? [`css/${SEASON}.css`, `js/${SEASON}.js`] : [])]) hash.update(fs.readFileSync(path.join(here, "static", f)));
 const v = hash.digest("hex").slice(0, 8);
 
 // ---- the builds, for the scripts of the download list
@@ -55,7 +55,8 @@ write("assets/js/data.js", `// (generated from site/src/config.mjs)\nwindow.OMSI
 console.log("Reading the documentation…");
 const { docs, groups, order } = loadDocs({ docsDir: path.join(root, "docs") });
 
-const ctx = { v, groups };
+const onGooglePlay = fs.readFileSync(path.join(here, "static/google-play-version.txt"), "utf8").trim() !== "0";
+const ctx = { v, groups, onGooglePlay };
 
 // ---- GitHub's releases and issues, baked in (see src/github.mjs)
 console.log("Reading releases and issues from GitHub…");
@@ -115,6 +116,7 @@ emit("/", homePage(ctx));
 emit("/download/", downloadPage(false, ctx));
 emit("/download/beta/", downloadPage(true, ctx), { sitemap: false });
 emit("/mobile/", mobilePage(ctx));
+emit("/app/", appPage(ctx), { sitemap: false });
 emit("/releases/", releasesPage(false, ctx));
 emit("/releases/beta/", releasesPage(true, ctx), { sitemap: false });
 emit("/issues/", issuesPage(ctx));
