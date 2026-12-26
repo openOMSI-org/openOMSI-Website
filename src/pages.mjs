@@ -123,10 +123,6 @@ export function downloadPage(beta, ctx) {
   <section aria-labelledby="h-mobile">
     <h2 id="h-mobile">Phones and tablets</h2>
     <p>The app has no game content: you copy the OMSI&nbsp;2 folder of your PC onto the phone or tablet, or download it with the Steam account that owns it. <a href="${u("mobile/")}">Play on your phone</a> explains it step by step.</p>
-    <ul class="tight">
-      <li id="get-ios"><b>iPhone and iPad</b> (iOS / iPadOS 18.0 or newer): free on the App Store.<br>${appStore()}</li>
-      <li><b>Android</b> (8.0 or newer, arm64): the <code>.apk</code> in the <a href="#get-android">table above</a>.</li>
-    </ul>
   </section>
 
   <section aria-labelledby="h-server">

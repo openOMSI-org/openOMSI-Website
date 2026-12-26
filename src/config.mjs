@@ -185,6 +185,8 @@ export const PLATFORMS = [
   { key: "linux-x64", name: "Linux", arch: "x86-64", note: "Vulkan or OpenGL, WebKitGTK 4.1", os: "linux" },
   { key: "linux-arm64", name: "Linux", arch: "ARM64", note: "Vulkan or OpenGL, WebKitGTK 4.1", os: "linux-arm" },
   { key: "android-arm64", ext: "apk", name: "Android", arch: "arm64", note: "Android 8.0 or newer, Vulkan 1.1", os: "android" },
+  // no file in the releases: a link to the store, in the column of `under`
+  { key: "ios", url: APP_STORE, under: "Android", name: "iOS", arch: "iPhone and iPad", note: "iOS or iPadOS 18.0 or newer" },
 ];
 // The verified servers, as #verified-servers-list on the openOMSI Discord lists them. Each one is a
 // community with its own Discord; the servers page asks Discord for the invite's live counts and icon.
