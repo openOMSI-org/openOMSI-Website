@@ -95,16 +95,9 @@ export function loadDocs({ docsDir }) {
       addDoc(group, m, fs.readFileSync(p, "utf8"));
     }
   }
-  // a docs/*.md nobody listed is still published (under "Notes"), so no document is lost
-  const known = new Set(docs.map((d) => d.file));
-  const strays = fs.readdirSync(docsDir).filter((f) => f.endsWith(".md")).map((f) => f.slice(0, -3)).filter((f) => !known.has(f));
-  if (strays.length) {
-    const notes = groups.find((g) => g.id === "notes");
-    for (const f of strays) {
-      console.warn(`  ! docs/${f}.md is not in site/src/config.mjs: published under "Notes and licensing"`);
-      addDoc(notes, { file: f, title: f.replace(/[_-]/g, " ") }, fs.readFileSync(path.join(docsDir, `${f}.md`), "utf8"));
-    }
-  }
+  // most unlisted files are working notes of the developers: they stay on GitHub, and links to them go there
+  const strays = fs.readdirSync(docsDir).filter((f) => f.endsWith(".md") && !byFile.has(f.slice(0, -3)));
+  if (strays.length) console.warn(`  ! not in src/config.mjs, so not published: ${strays.join(", ")}`);
 
   // ---- pass 1: parse, ids, pages
   const resolveLink = makeLinkResolver({ docsDir, byFile });
