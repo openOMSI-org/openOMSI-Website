@@ -4,7 +4,7 @@ import { APP_STORE, DEVELOPER_SUPPORT, DISCORD, PLATFORMS, PLAY_STORE, REPO, SER
 import { esc } from "./md.mjs";
 import { COMMUNITY_INVITE } from "./config.mjs";
 import { MORE, brandMark, pageShell, u } from "./layout.mjs";
-import { downloadLine, downloadTable, homeDownload, issueList, latestBeta, latestStable, releaseList } from "./releases.mjs";
+import { downloadLine, downloadTable, homeDownload, issueList, latestBeta, latestStable, newer, releaseList } from "./releases.mjs";
 import { OS_ICONS } from "./os-icons.mjs";
 import { UI_ICONS } from "./ui-icons.mjs";
 import { RADIO_PARTNER } from "./config.mjs";
@@ -22,6 +22,7 @@ export function homePage(ctx) {
   const dl = homeDownload(ctx.gh);
   const docLinks = groups.filter((g) => g.id !== "notes").map((g) => `<div><h3>${esc(g.title)}</h3><ul>${g.items.slice(0, 4).map((d) => `<li><a href="${u(d.url)}">${esc(d.title)}</a></li>`).join("")}</ul></div>`).join("");
   const tile = (href, text, label, cls = "") => `<a class="tile${cls ? " " + cls : ""}" href="${href}"><p class="tile-text">${text}</p><p class="tile-label">${label}</p></a>`;
+  const inBeta = ctx.gh?.latest && newer("v0.3.65", ctx.gh.latest);
   const body = `<main id="main" class="home-v2" data-latest="${esc(ctx.gh?.latest || "")}">
 <section class="wrap hero2" aria-labelledby="h-hero">
   <p class="hero-meta"><span id="home-version">${dl.version}</span><span id="home-players" hidden></span><span class="warn">Early development, expect bugs</span></p>
@@ -45,6 +46,19 @@ export function homePage(ctx) {
   ${tile(u("docs/server/"), "Drive together over LAN or on a headless dedicated server.", "Multiplayer", "wide dark")}
   ${tile(u("mobile/"), "The full game on Android, iPhone and iPad. On Windows, drive in an OpenXR headset.", "Mobile and VR")}
   ${tile(u("docs/modding/"), "PBR materials, 16K textures and plugins in Lua, WebAssembly or as DLLs.", "Modding", "wide")}
+</section>
+
+<section class="wrap home-new" aria-labelledby="h-new">
+  <h2 id="h-new" class="section-title">New in 0.3.65</h2>
+  <p class="muted">${inBeta ? `In the <a href="${u("download/beta/")}">beta</a> now, and in the next stable release.` : "One of the biggest updates so far."} <a href="${u(inBeta ? "releases/beta/" : "releases/")}">Everything that changed</a></p>
+  <div class="tiles">
+    ${tile(u("docs/launcher/sound-settings/"), "3D sound for headphones. Buildings muffle what is behind them, tunnels echo.", "Sound")}
+    ${tile(u("docs/graphics/upscaling/"), "AMD FSR&nbsp;4 joins NVIDIA DLSS, FSR&nbsp;3 and Apple MetalFX.", "Upscaling")}
+    ${tile(u("docs/graphics/graphics-modes/"), "Daylight comes in through the bus's windows, under a finer sky.", "Enhanced graphics")}
+    ${tile(u("docs/launcher/gameplay-settings/"), "Passengers bring wheelchairs, prams and suitcases, and open umbrellas in the rain.", "Passengers")}
+    ${tile(u("docs/driving/the-game-menu/"), "An autopilot drives your trip while you stay at the wheel.", "Autopilot")}
+    ${tile(u("docs/graphics/quality-presets/"), "Set up my game measures your computer and picks every setting.", "Setup")}
+  </div>
 </section>
 
 <section class="wrap home-grid">
