@@ -144,18 +144,19 @@ the 30 days before. A game that ended well sends nothing. A report contains only
   <li>for an error, the source file and line, the names of the program functions it went through, and its message only if it is one of a fixed list of standard messages; and</li>
   <li>the folder names of the map and of the bus.</li>
 </ul>
-<p>It contains no name, file, log, chat, time of play, or identifier of you, your device or your session: nothing in it
+<p>It contains no name, file, log, chat, date or hour of play, or identifier of you, your device or your session: nothing in it
 says who sent it or which reports come from the same player. A rare graphics card
 together with a rare map can still let someone guess that two reports have the same sender; the project does not try to. Texts that hold the name of your computer's account are left out. The folder
 name of a map or bus you made yourself is sent as you named it. The launcher shows exactly what is sent
 before you decide and at any time in Settings.</p>
 <p>The service runs on Cloudflare Workers with a Cloudflare Durable Object. It stores the reports with the day they came in,
-and deletes them after 30 days. Your IP address is used by Cloudflare's rate limiter to count requests over one minute;
+and deletes them within 30 days. Cloudflare can restore the database to any moment of the last 30 days, so a deleted report is out
+of reach for good at most 60 days after it came in. Your IP address is used by Cloudflare's rate limiter to count requests over one minute;
 the service does not store or log it. Your connection does pass through Cloudflare's network, and Cloudflare may process
 network and request information under its own privacy policy. The project's maintainers read the reports to find and fix faults.</p>
 <p>The lawful basis is your consent. You can withdraw it at any time by turning off <em>Send crash reports</em> in Settings, General;
-nothing is sent from then on. Because reports carry no identifier, the project cannot find yours to
-delete them earlier; they are gone after 30 days.</p>
+nothing is sent from then on, and games that ended badly while it was off are never sent, even if you turn it on again. Because reports carry no identifier, the project cannot find yours to
+delete them earlier; they are deleted within 30 days, as described above.</p>
 
 <h3>Permissions on phones, tablets and Macs</h3>
 <p>openOMSI asks for the microphone (voice chat), motion sensors (tilt steering), the local network (finding and
@@ -345,7 +346,7 @@ services, also review their privacy information if this matters to you.</p>
   <li>public server list entries expire 3 minutes after the server's last heartbeat, or 15 minutes for a server that could not be reached;</li>
   <li>backup tunnel rate-limit entries are intended to expire after one hour; tunnel records, which include the hash of the host's IP address, are removed on closure or automated cleanup, subject to service availability;</li>
   <li>the openOMSI relay forgets a player's IP address 2 minutes after their last message and a host's after 45 seconds; its log, without IP addresses, and its machine's security log are kept for up to one month;</li>
-  <li>crash reports, sent only with your consent, are deleted after 30 days;</li>
+  <li>crash reports, sent only with your consent, are deleted within 30 days (and can be restored by Cloudflare for 30 days more);</li>
   <li>local game information, including logs, stays under your control on your device;</li>
   <li>multiplayer information exists for the session; uploaded vehicle files are kept by a server for up to 30 days after
     their last use by default, and independently operated servers set their own logging and ban practices;</li>
