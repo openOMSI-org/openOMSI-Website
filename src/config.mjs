@@ -6,6 +6,8 @@ export const PRESENCE = "https://presence.openomsi.org";
 export const APP_STORE = "https://apps.apple.com/app/id6846588736";
 export const PLAY_STORE = "https://play.google.com/store/apps/details?id=org.openomsi.game";
 export const DISCORD = "https://discord.gg/openomsi";
+// the handle ends with a lowercase L: the one with a capital i was taken
+export const YOUTUBE = "https://www.youtube.com/@openOMSl";
 // The tutorials on YouTube. `img` is static/img/video-<img>.webp: YouTube is only asked when someone opens a video.
 export const VIDEOS = {
   iphone: { id: "VZTSd5qt8XM", title: "Install OMSI 2 on iPhone and iPad", length: "2:09", img: "install-iphone" },
