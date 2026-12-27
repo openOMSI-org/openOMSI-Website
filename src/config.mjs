@@ -71,6 +71,7 @@ export const DOC_GROUPS = [
     docs: [
       { file: "MULTIPLAYER", title: "Playing together", summary: "Host a session, join one, and what the players share." },
       { file: "SERVER", title: "Dedicated server", summary: "Run a map without a window: setup, configuration, administration, bans." },
+      { file: "DEDICATED-SERVER", title: "The server programs", summary: "The server's launcher, its app, the console, updates and logs." },
       { file: "VOICE", title: "Voice chat", summary: "Push-to-talk between players in a session." },
       { file: "RELAY", title: "The relay", summary: "What the relay passes on, how sessions are encrypted and what it keeps." },
       { file: "OFFICIAL_PLAYER_BADGES", title: "Official player badge", summary: "What the blue check beside a player name means." },

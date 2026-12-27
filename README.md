@@ -65,8 +65,8 @@ PR validation uses read-only repository permissions, does not use deployment cre
 ## Writing documentation
 
 The documentation is not in this repository: edit it in
-[openOMSI/docs](https://github.com/openOMSI-org/openOMSI/tree/main/docs). A document is `docs/NAME.md` in the game repository. A new one must be listed in `src/config.mjs` to get a place in the
-menu (the build warns about, and still publishes, a file that is not listed).
+[openOMSI/docs](https://github.com/openOMSI-org/openOMSI/tree/main/docs). A document is `docs/NAME.md` in the game repository. A new one must be listed in `src/config.mjs` to be
+published. The build names the files that are not listed; they stay on GitHub, and links to them go there.
 
 * A document longer than about 26 KB is published as one page per `##` chapter; a chapter longer
   than 28 KB with at least three `###` sections is cut once more. Headings keep their GitHub ids, so
