@@ -26,7 +26,7 @@
 <main>
 <p><a href="../">openOMSI</a></p>
 <h1>Privacy Policy</h1>
-<p class="muted">Last updated: 23 December 2026. Applies to openOMSI on every platform (Windows, macOS, Linux, Android, iPhone and iPad), to openomsi.org, to project-operated online services, and to community services and forms.</p>
+<p class="muted">Last updated: 27 December 2026. Applies to openOMSI on every platform (Windows, macOS, Linux, Android, iPhone and iPad), to openomsi.org, to project-operated online services, and to community services and forms.</p>
 
 <p>openOMSI is an independent, open-source project. It has no advertising, does not sell personal information,
 and does not use personal information for advertising or commercial profiling.</p>
@@ -93,16 +93,20 @@ connects to Steam as OMSI 2. Steam may then record and show that you are playing
 other information about your game.</p>
 
 <h3>Downloading OMSI 2 from your Steam account</h3>
-<p>This is optional and starts only when you choose <em>Sign in with a QR code</em> on the launcher's Setup page.
-openOMSI shows a QR code; you scan it with the Steam app and approve the sign-in there. Your Steam password is never
-typed into openOMSI and openOMSI never sees it.</p>
+<p>This is optional and starts only when you choose to sign in to Steam in the launcher.</p>
+<p><strong>With a QR code</strong> (on a computer, or on a phone or tablet when you have a second one): openOMSI shows a
+QR code; you scan it with the Steam app and approve the sign-in there. No password is typed into openOMSI.</p>
+<p><strong>With your Steam account name and password</strong> (on phones and tablets, in the versions of openOMSI that
+offer it): you type them into openOMSI, then approve the sign-in in the Steam app or type a Steam Guard code. openOMSI
+encrypts the password with a key it gets from Steam, and sends the account name, the password and the code to Steam only.
+The password and the code are used for that sign-in alone: openOMSI does not save them or write them to a log.</p>
 <p>The sign-in and the download talk to Valve's servers only: <code>api.steampowered.com</code> (the list of
 Steam servers), Steam's connection servers, and Steam's content servers (over HTTPS). Valve receives what any Steam
 sign-in and download gives it: your IP address, your account, the device name <code>openOMSI on</code> followed by
 your operating system (shown in the Steam app's list of devices), and which depots of OMSI 2 and its DLC are
 downloaded. Valve's own privacy policy applies to that. Nothing of it is sent to the openOMSI project or to anyone
 else.</p>
-<p>After the sign-in, Steam gives openOMSI a sign-in token, so you do not have to scan again next time. openOMSI
+<p>After the sign-in, Steam gives openOMSI a sign-in token, so you do not have to sign in again next time. openOMSI
 keeps it, with your Steam account name, in <code>steam.json</code> in the openOMSI data folder, readable only by
 your user account on desktop systems and inside the app's own storage on phones and tablets. It is used only to
 download OMSI 2 and its DLC you own. <em>Sign out</em> on the Setup page deletes the file. You can also end the
