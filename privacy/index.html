@@ -26,7 +26,7 @@
 <main>
 <p><a href="../">openOMSI</a></p>
 <h1>Privacy Policy</h1>
-<p class="muted">Last updated: 23 December 2026. Applies to openOMSI on every platform (Windows, macOS, Linux, Android, iPhone and iPad), to openomsi.org, to project-operated online services, and to community services and forms.</p>
+<p class="muted">Last updated: 27 December 2026. Applies to openOMSI on every platform (Windows, macOS, Linux, Android, iPhone and iPad), to openomsi.org, to project-operated online services, and to community services and forms.</p>
 
 <p>openOMSI is an independent, open-source project. It has no advertising, does not sell personal information,
 and does not use personal information for advertising or commercial profiling.</p>
@@ -36,7 +36,7 @@ something leaves it.</p>
 
 <h2>1. Who is responsible for your data?</h2>
 <p>openOMSI is an independent open-source project operated by its maintainers. Its online services (the "Playing now"
-counter, the public server list and the backup tunnels) are run by two project maintainers, in France and in Brazil,
+counter, the public server list, the backup tunnels and the crash reports) are run by two project maintainers, in France and in Brazil,
 who both have access to the Cloudflare account they run on.</p>
 <p>For privacy questions or requests, email <a href="mailto:privacy@openomsi.org">privacy@openomsi.org</a> or open a private support ticket on the
 <a href="https://discord.gg/openomsi">official openOMSI Discord server</a>.</p>
@@ -112,8 +112,8 @@ authorised devices.</p>
 folder you choose. openOMSI is not affiliated with or endorsed by Valve.</p>
 
 <h3>Crash reports and diagnostics</h3>
-<p>Nothing is sent automatically when the game crashes. The crash window offers to copy a report or to open a new
-GitHub issue with the report filled in. A GitHub issue is <strong>public</strong>. The report contains the error,
+<p>Nothing is sent automatically when the game crashes, unless you turned on crash reports (below). The crash window
+offers to copy a report or to open a new GitHub issue with the report filled in. A GitHub issue is <strong>public</strong>. The report contains the error,
 the last lines of the game log, your system, number of processor threads, memory and graphics card, and the command line the game was
 started with. That command line can include folder paths (which often contain your computer's user name), your
 multiplayer driver name and the session you joined, and the log lines can include multiplayer chat and network
@@ -129,9 +129,32 @@ times grouped into a few ranges), and how the game ended. When the game meets an
 errors it met and the last one: its message, cut before any quoted text and with your user folder, driver and player
 names removed, the source file and line where it happened, and the names of the program functions it went through
 (openOMSI's and those of the libraries it uses). Records older than 30 days are deleted the next time you play, and at
-most the last 100 are kept. They are never sent anywhere; the support package includes them, with the times cut to the
+most the last 100 are kept. The records themselves are never sent; if you turned on crash reports, a few fields of the
+record of a game that ended badly are, as described below. The support package includes them, with the times cut to the
 day, so you can attach them to a report yourself. You can delete the folder at any time (on Android, by clearing
 the app's data; on iPhone and iPad, by deleting the app).</p>
+<p><strong>Crash reports (only with your consent).</strong> Versions of openOMSI that offer crash reports ask you once whether to send
+them. Nothing is sent before you say yes. After that, when a game ended on an error, was closed by the system or lost the
+graphics device, openOMSI sends the project's service at <code>reports.openomsi.org</code> a short technical report, including for such games of
+the 30 days before. A game that ended well sends nothing. A report contains only:</p>
+<ul>
+  <li>the openOMSI version and build, the operating system and its version, and the processor type;</li>
+  <li>the graphics card, its driver, the graphics interface and preset, and the memory of the computer and of the card in whole gigabytes;</li>
+  <li>how the game ended (with the system's exit code, if known), whether it was loading or driving, and for how many minutes it ran;</li>
+  <li>for an error, the source file and line, the names of the program functions it went through, and its message only if it is one of a fixed list of standard messages; and</li>
+  <li>the folder names of the map and of the bus.</li>
+</ul>
+<p>It contains no name, file, log, chat, time of play, or identifier of you, your device or your session: nothing in it
+says who sent it or which reports come from the same player. Texts that hold the name of your computer's account are left out. The folder
+name of a map or bus you made yourself is sent as you named it. The launcher shows exactly what is sent
+before you decide and at any time in Settings.</p>
+<p>The service runs on Cloudflare Workers with a Cloudflare Durable Object. It stores the reports with the day they came in,
+and deletes them after 30 days. Your IP address is used by Cloudflare's rate limiter to count requests over one minute;
+the service does not store or log it. Your connection does pass through Cloudflare's network, and Cloudflare may process
+network and request information under its own privacy policy. The project's maintainers read the reports to find and fix faults.</p>
+<p>The lawful basis is your consent. You can withdraw it at any time by turning off <em>Send crash reports</em> in Settings, General;
+nothing is sent from then on. Because reports carry no identifier, the project cannot find yours to
+delete them earlier; they are gone after 30 days.</p>
 
 <h3>Permissions on phones, tablets and Macs</h3>
 <p>openOMSI asks for the microphone (voice chat), motion sensors (tilt steering), the local network (finding and
@@ -289,7 +312,7 @@ interest in running and protecting its community and services.</p>
 <h2>9. Third-party services</h2>
 <p>Depending on the features you use, openOMSI may interact with:</p>
 <ul>
-  <li>Cloudflare (presence service, server list, tunnels, STUN, website);</li>
+  <li>Cloudflare (presence service, server list, tunnels, crash reports, STUN, website);</li>
   <li>GitHub (updates, downloads, issues, website);</li>
   <li>Google (Forms, Google Fonts, STUN);</li>
   <li>Discord (community, Rich Presence) and Discord bot providers;</li>
@@ -321,6 +344,7 @@ services, also review their privacy information if this matters to you.</p>
   <li>public server list entries expire 3 minutes after the server's last heartbeat, or 15 minutes for a server that could not be reached;</li>
   <li>backup tunnel rate-limit entries are intended to expire after one hour; tunnel records, which include the hash of the host's IP address, are removed on closure or automated cleanup, subject to service availability;</li>
   <li>the openOMSI relay forgets a player's IP address 2 minutes after their last message and a host's after 45 seconds; its log, without IP addresses, and its machine's security log are kept for up to one month;</li>
+  <li>crash reports, sent only with your consent, are deleted after 30 days;</li>
   <li>local game information, including logs, stays under your control on your device;</li>
   <li>multiplayer information exists for the session; uploaded vehicle files are kept by a server for up to 30 days after
     their last use by default, and independently operated servers set their own logging and ban practices;</li>
