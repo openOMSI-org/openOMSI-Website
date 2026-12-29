@@ -26,7 +26,7 @@
 <main>
 <p><a href="../">openOMSI</a></p>
 <h1>Privacy Policy</h1>
-<p class="muted">Last updated: 27 December 2026. Applies to openOMSI on every platform (Windows, macOS, Linux, Android, iPhone and iPad), to openomsi.org, to project-operated online services, and to community services and forms.</p>
+<p class="muted">Last updated: 29 December 2026. Applies to openOMSI on every platform (Windows, macOS, Linux, Android, iPhone and iPad), to openomsi.org, to project-operated online services, and to community services and forms.</p>
 
 <p>openOMSI is an independent, open-source project. It has no advertising, does not sell personal information,
 and does not use personal information for advertising or commercial profiling.</p>
@@ -36,7 +36,7 @@ something leaves it.</p>
 
 <h2>1. Who is responsible for your data?</h2>
 <p>openOMSI is an independent open-source project operated by its maintainers. Its online services (the "Playing now"
-counter, the public server list, the backup tunnels and the crash reports) are run by two project maintainers, in France and in Brazil,
+counter, the public server list, the backup tunnels, the crash reports and the friends list) are run by two project maintainers, in France and in Brazil,
 who both have access to the Cloudflare account they run on.</p>
 <p>For privacy questions or requests, email <a href="mailto:privacy@openomsi.org">privacy@openomsi.org</a> or open a private support ticket on the
 <a href="https://discord.gg/openomsi">official openOMSI Discord server</a>.</p>
@@ -46,7 +46,7 @@ channels or public GitHub issues.</p>
 below are operated through accounts belonging to individual project maintainers.</p>
 
 <h2>2. Information handled by the openOMSI game</h2>
-<p>The game does not require an openOMSI account. Your settings, saved games, screenshots, installed content, logs and
+<p>The game does not require an openOMSI account; the optional <a href="#friends">friends list</a> has one. Your settings, saved games, screenshots, installed content, logs and
 other local game data normally remain on your device, in the openOMSI data folder (<code>.openomsi</code> in your
 home folder on desktop systems).</p>
 <p>The game communicates with online services in the cases described below.</p>
@@ -105,11 +105,11 @@ Steam servers), Steam's connection servers, and Steam's content servers (over HT
 sign-in and download gives it: your IP address, your account, the device name <code>openOMSI on</code> followed by
 your operating system (shown in the Steam app's list of devices), and which depots of OMSI 2 and its DLC are
 downloaded. Valve's own privacy policy applies to that. Nothing of it is sent to the openOMSI project or to anyone
-else.</p>
+else, except the proof that you own OMSI 2 if you use the <a href="#friends">friends list</a>.</p>
 <p>After the sign-in, Steam gives openOMSI a sign-in token, so you do not have to sign in again next time. openOMSI
 keeps it, with your Steam account name, in <code>steam.json</code> in the openOMSI data folder, readable only by
 your user account on desktop systems and inside the app's own storage on phones and tablets. It is used only to
-download OMSI 2 and its DLC you own. <em>Sign out</em> on the Setup page deletes the file. You can also end the
+download OMSI 2 and its DLC you own and, if you use the friends list, to ask Steam for the proof that you own OMSI 2. <em>Sign out</em> on the Setup page deletes the file. You can also end the
 sign-in from Steam itself: in the Steam app or on the Steam website, remove the "openOMSI" device from your
 authorised devices.</p>
 <p>Only the OMSI 2 and the DLC that your account owns can be downloaded; they are stored on your device in the
@@ -237,6 +237,40 @@ that the list could not reach is not shown, and is forgotten 15 minutes after it
 how independently operated servers or other players handle it. Do not use your real name as your driver name if you
 do not want other players to see it.</p>
 
+<h3 id="friends">Friends list</h3>
+<p>This is for the versions of openOMSI that have a <em>Friends</em> page. The friends list is optional: session codes and servers work without it. Nothing is sent before you press
+<strong>Sign in through Steam</strong> on the launcher's Friends page.</p>
+<p><strong>Signing in.</strong> You type your password on Steam's own page, in your browser. openOMSI never sees it. Steam tells the
+project's service at <code>friends.openomsi.org</code> which Steam account is yours. The service does not keep that number: it keeps
+a keyed hash of it, to recognise you the next time. This is pseudonymised information, not anonymous information.</p>
+<p><strong>What the service stores</strong>, in a Cloudflare Durable Object:</p>
+<ul>
+<li>an account number made from that hash, your friend code and the name you choose;</li>
+<li>the keyed hash of your Steam account number, and whether Steam confirmed that you own OMSI 2;</li>
+<li>your friends, open friend requests and the players you blocked;</li>
+<li>hashes of the sign-in tokens of your launchers, deleted when not used for 180 days; and</li>
+<li>when your account was last used, to within a day.</li>
+</ul>
+<p><strong>What it holds only while your launcher is connected</strong>, without writing it to its database: whether a game is running,
+the folder name of its map and, if you host a session, its short code. The code is sent only if you turn on
+<strong>Friends can join the sessions I host</strong>, which is off at first. An ordinary session code leads the friends who use it to your
+IP address; a session in streamer mode does not.</p>
+<p><strong>Who sees what.</strong> Friends see your name, whether you are online, your map, the Join button and the badge "Owns OMSI 2". While you are in a session, the service also passes your friends a hash made from the host's key and your number in the session, which it does not store: if they are in the same session, their game marks you as a friend, whatever name you play under. A friend can also use it to find out on which public server you are playing. Signing out stops this.
+Somebody who sends you a request with your friend code sees your name and that badge, not whether you are online. Nobody sees your Steam account.
+A player you block is not told, and no longer sees whether you are online.</p>
+<p><strong>The badge "Owns OMSI 2".</strong> After you sign in, or when you press <strong>Check my copy</strong>, the launcher asks Steam for a
+signed statement that your account owns OMSI 2, and sends it to the service. The statement contains your Steam account number. The service
+checks it and keeps only the result. The launcher gets it from the Steam program on your computer, or with the Steam sign-in that it
+keeps for downloads.</p>
+<p>The service uses your IP address to limit abuse: Cloudflare's rate limiter counts requests over one minute, and the service keeps the
+address (for IPv6, its prefix) in memory for an hour at most to limit new accounts. It does not write it to its database or a log.
+Your connection passes through Cloudflare's network, and Cloudflare may process network and request information under its own privacy policy.</p>
+<p><strong>Deleting it.</strong> <strong>Delete account</strong> on the Friends page removes your account, friends and requests at once.
+If another player blocked you, that block stays, under a part of the keyed hash, so that a new account of the same Steam account is still blocked.
+An account that is not used for two years is deleted automatically. Cloudflare can restore the database to any moment of the last 30 days,
+so deleted information is out of reach for good after 30 days.</p>
+<p>The lawful basis is the performance of the service you ask for when you sign in and, for limiting abuse, the project's legitimate interest.</p>
+
 <h2>4. Real weather, radio and downloads</h2>
 <p>Some optional features connect directly to external services:</p>
 <ul>
@@ -318,11 +352,11 @@ interest in running and protecting its community and services.</p>
 <h2>9. Third-party services</h2>
 <p>Depending on the features you use, openOMSI may interact with:</p>
 <ul>
-  <li>Cloudflare (presence service, server list, tunnels, crash reports, STUN, website);</li>
+  <li>Cloudflare (presence service, server list, friends list, tunnels, crash reports, STUN, website);</li>
   <li>GitHub (updates, downloads, issues, website);</li>
   <li>Google (Forms, Google Fonts, STUN);</li>
   <li>Discord (community, Rich Presence) and Discord bot providers;</li>
-  <li>Valve (Steam status, and downloading OMSI 2 from your Steam account);</li>
+  <li>Valve (Steam status, downloading OMSI 2 from your Steam account, and signing in to the friends list);</li>
   <li>Hugging Face (translation models);</li>
   <li>Microsoft (WebView2 on Windows);</li>
   <li>jsDelivr (website);</li>
@@ -351,6 +385,7 @@ services, also review their privacy information if this matters to you.</p>
   <li>backup tunnel rate-limit entries are intended to expire after one hour; tunnel records, which include the hash of the host's IP address, are removed on closure or automated cleanup, subject to service availability;</li>
   <li>the openOMSI relay forgets a player's IP address 2 minutes after their last message and a host's after 45 seconds; its log, without IP addresses, and its machine's security log are kept for up to one month;</li>
   <li>crash reports, sent only with your consent, are deleted within 30 days (and can be restored by Cloudflare for 30 days more);</li>
+  <li>a friends list account is kept until you delete it or have not used it for two years (and can be restored by Cloudflare for 30 days more);</li>
   <li>local game information, including logs, stays under your control on your device;</li>
   <li>multiplayer information exists for the session; uploaded vehicle files are kept by a server for up to 30 days after
     their last use by default, and independently operated servers set their own logging and ban practices;</li>
@@ -386,8 +421,9 @@ information held only by an independent provider or server operator, you may nee
 
 <h2>13. Children and younger users</h2>
 <p>openOMSI does not use personal information from children for advertising, profiling or sale. The game does not
-require an account or a date of birth.</p>
-<p>External services used alongside openOMSI, including Discord, Google and GitHub, have their own minimum ages, which
+require an account or a date of birth. The optional <a href="#friends">friends list</a> is for players
+aged 13 or over, the age Steam asks for its own accounts. If you are younger, please do not sign in to it.</p>
+<p>External services used alongside openOMSI, including Steam, Discord, Google and GitHub, have their own minimum ages, which
 apply when you use them. Some voluntary openOMSI programs may ask for your age where it matters for participation or
 community safety.</p>
 <p>If you are a parent or guardian and believe openOMSI controls personal information about a child that should not be
