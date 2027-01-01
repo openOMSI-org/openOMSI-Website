@@ -138,6 +138,7 @@ function safeTag(tag) {
     const attr = a.toLowerCase();
     const value = dq ?? sq ?? bare;
     if (!ATTRS.has(attr) || ((attr === "src" || attr === "srcset") && !/^https:\/\//i.test(value))) continue;
+    if (attr === "class" && !/^tag( tag-[a-z0-9.-]+)?$/.test(value)) continue;
     out += ` ${attr}="${escAttr(value)}"`;
   }
   return out + ">";
