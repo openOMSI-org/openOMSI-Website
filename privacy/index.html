@@ -26,7 +26,7 @@
 <main>
 <p><a href="../">openOMSI</a></p>
 <h1>Privacy Policy</h1>
-<p class="muted">Last updated: 31 December 2026. Applies to openOMSI on every platform (Windows, macOS, Linux, Android, iPhone and iPad), to openomsi.org, to project-operated online services, and to community services and forms.</p>
+<p class="muted">Last updated: 1 January 2027. Applies to openOMSI on every platform (Windows, macOS, Linux, Android, iPhone and iPad), to openomsi.org, to project-operated online services, and to community services and forms.</p>
 
 <p>openOMSI is an independent, open-source project. It has no advertising, does not sell personal information,
 and does not use personal information for advertising or commercial profiling.</p>
@@ -36,7 +36,7 @@ something leaves it.</p>
 
 <h2>1. Who is responsible for your data?</h2>
 <p>openOMSI is an independent open-source project operated by its maintainers. Its online services (the "Playing now"
-counter, the public server list, the backup tunnels, the crash reports and the friends list) are run by two project maintainers, in France and in Brazil,
+counter, the public server list, the backup tunnels, the crash reports, the friends list and the companies) are run by two project maintainers, in France and in Brazil,
 who both have access to the Cloudflare account they run on.</p>
 <p>For privacy questions or requests, email <a href="mailto:privacy@openomsi.org">privacy@openomsi.org</a> or open a private support ticket on the
 <a href="https://discord.gg/openomsi">official openOMSI Discord server</a>.</p>
@@ -46,7 +46,7 @@ channels or public GitHub issues.</p>
 below are operated through accounts belonging to individual project maintainers.</p>
 
 <h2>2. Information handled by the openOMSI game</h2>
-<p>The game does not require an openOMSI account; the optional <a href="#friends">friends list</a> has one. Your settings, saved games, screenshots, installed content, logs and
+<p>The game does not require an openOMSI account; the optional <a href="#friends">friends list</a> has one, and <a href="#companies">companies with other players</a> know your devices by a key. Your settings, saved games, screenshots, installed content, logs and
 other local game data normally remain on your device, in the openOMSI data folder (<code>.openomsi</code> in your
 home folder on desktop systems).</p>
 <p>The game communicates with online services in the cases described below.</p>
@@ -272,6 +272,38 @@ If another player blocked you, that block stays, under a part of the keyed hash,
 An account that is not used for two years is deleted automatically. Cloudflare can restore the database to any moment of the last 30 days,
 so deleted information is out of reach for good after 30 days.</p>
 <p>The lawful basis is the performance of the service you ask for when you sign in and, for limiting abuse, the project's legitimate interest.</p>
+
+<h3 id="companies">Companies with other players</h3>
+<p>This is for the versions of openOMSI that can found a company together with other players. It is optional: a company of your own in the
+career stays on your device. When you open the <em>Companies</em> page, the launcher asks the service which companies
+you are in. The service stores nothing about you before you found or join one, add a device or link your Steam account.</p>
+<p><strong>Who you are there.</strong> Your launcher makes a key on your device; there is no password. The project's service at
+<code>companies.openomsi.org</code> knows you by a random number. You can add a second device with a code, or through the Steam sign-in of the
+<a href="#friends">friends list</a>. In that case the service keeps the friends list's account number, not your Steam account number.</p>
+<p><strong>What the service stores</strong>, in Cloudflare Durable Objects:</p>
+<ul>
+<li>for you: the public keys and kinds of your devices (such as "Windows"), the day each was last used, to within a day, and the companies you are in or asked to join;</li>
+<li>for each company: its name, depots, buses, hired drivers, contracts and accounts; its members and those who asked to join, with the
+name they chose, their role, the day they joined and the days of the week they can drive; the shifts they took and what the game counted of them, such
+as trips, distance, stops and marks; and the numbers of its last 1000 orders; and</li>
+<li>while members drive together: the map, who hosts the session, how many players are in it and its session code. An ordinary session code leads
+those who use it to the host's IP address; a session in streamer mode does not.</li>
+</ul>
+<p><strong>Who sees what.</strong> The members of a company see its books, its shifts, the names, roles and free days of the other members, who of them linked a Steam
+account (not which one), and the sessions it drives in. Directors and planners also see who asks to join. While you drive in the company's session, the other
+players' games get your IP address when your game is next in line to host it; a game in streamer mode is never in line.
+People outside the company see nothing of it.</p>
+<p><strong>Reports.</strong> <em>Report this name</em> opens an e-mail in your own mail program. It holds the name, the company's number and the member's number;
+you read and send it yourself. The maintainers can then look at the names in that company, replace a name, remove a member or delete the company.</p>
+<p>To limit abuse, Cloudflare's rate limiter counts requests for each IP address over one minute, and the service counts new companies, requests to join, codes and
+links for each address over a day. For that it keeps a hash of the address made with a random key; both are deleted within two days.
+It does not store the address itself or write it to a log. Your connection passes through Cloudflare's network, and Cloudflare may process network and
+request information under its own privacy policy.</p>
+<p><strong>Deleting it.</strong> When you leave a company, your name leaves its list of members at once; entries of its accounts that you made and shifts you finished keep your number until newer ones
+replace them. A company is deleted when its last member leaves, or when nobody opened it for a year. What is stored
+about you outside a company is deleted after two years without use, or at once with <em>Delete my player</em> on the Companies page. Cloudflare can restore a database to any moment of the last 30 days, so deleted
+information is out of reach for good after 30 days.</p>
+<p>The lawful basis is the performance of the service you ask for when you found or join a company and, for limiting abuse and handling reports, the project's legitimate interest.</p>
 
 <h2>4. Real weather, radio and downloads</h2>
 <p>Some optional features connect directly to external services:</p>
