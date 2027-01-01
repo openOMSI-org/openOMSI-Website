@@ -159,7 +159,8 @@ before you decide and at any time in Settings.</p>
 and deletes them within 30 days. Cloudflare can restore the database to any moment of the last 30 days, so a deleted report is out
 of reach for good at most 60 days after it came in. Your IP address is used by Cloudflare's rate limiter to count requests over one minute.
 To accept at most 300 reports a day from one address, the service keeps a count under a hash of your IP address (for IPv6, of its
-<code>/48</code> prefix) made with a random value that changes every day. The count is not linked to the reports and is deleted within two days.
+<code>/48</code> prefix) made with a random value that changes every day. The count is not linked to the reports and is deleted within two days;
+like a report, it is out of reach for good 30 days after that.
 The service does not store or log the address itself. Your connection does pass through Cloudflare's network, and Cloudflare may process
 network and request information under its own privacy policy. The project's maintainers read the reports to find and fix faults.</p>
 <p>The lawful basis is your consent. You can withdraw it at any time by turning off <em>Send crash reports</em> in Settings, General;
