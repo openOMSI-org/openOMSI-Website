@@ -26,7 +26,7 @@
 <main>
 <p><a href="../">openOMSI</a></p>
 <h1>Privacy Policy</h1>
-<p class="muted">Last updated: 31 December 2026. Applies to openOMSI on every platform (Windows, macOS, Linux, Android, iPhone and iPad), to openomsi.org, to project-operated online services, and to community services and forms.</p>
+<p class="muted">Last updated: 1 January 2027. Applies to openOMSI on every platform (Windows, macOS, Linux, Android, iPhone and iPad), to openomsi.org, to project-operated online services, and to community services and forms.</p>
 
 <p>openOMSI is an independent, open-source project. It has no advertising, does not sell personal information,
 and does not use personal information for advertising or commercial profiling.</p>
@@ -157,8 +157,10 @@ name of a map or bus is sent as it is: if it holds a person's name, that name is
 before you decide and at any time in Settings.</p>
 <p>The service runs on Cloudflare Workers with a Cloudflare Durable Object. It stores the reports with the day they came in,
 and deletes them within 30 days. Cloudflare can restore the database to any moment of the last 30 days, so a deleted report is out
-of reach for good at most 60 days after it came in. Your IP address is used by Cloudflare's rate limiter to count requests over one minute;
-the service does not store or log it. Your connection does pass through Cloudflare's network, and Cloudflare may process
+of reach for good at most 60 days after it came in. Your IP address is used by Cloudflare's rate limiter to count requests over one minute.
+To accept at most 300 reports a day from one address, the service keeps a count under a hash of your IP address (for IPv6, of its
+<code>/48</code> prefix) made with a random value that changes every day. The count is not linked to the reports and is deleted within two days.
+The service does not store or log the address itself. Your connection does pass through Cloudflare's network, and Cloudflare may process
 network and request information under its own privacy policy. The project's maintainers read the reports to find and fix faults.</p>
 <p>The lawful basis is your consent. You can withdraw it at any time by turning off <em>Send crash reports</em> in Settings, General;
 nothing is sent from then on, and games started while it was off are never sent, even if you turn it on again. Because reports carry no identifier, the project cannot find yours to
