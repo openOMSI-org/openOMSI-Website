@@ -100,15 +100,16 @@ export function createMarkdown({ resolveLink } = {}) {
   md.renderer.rules.fence = (tokens, i) => {
     const t = tokens[i];
     let lang = (t.info || "").trim().split(/\s+/)[0].toLowerCase();
-    lang = LANG_ALIAS[lang] || lang;
+    if (!/^[a-z0-9_+#.-]*$/.test(lang)) lang = "";
+    if (Object.hasOwn(LANG_ALIAS, lang)) lang = LANG_ALIAS[lang];
     if (!lang) lang = guessLang(t.content);
     const code = t.content.replace(/\n$/, "");
     if (lang === "diagram") {
       return `<figure class="diagram"><figcaption>Diagram</figcaption><pre><code>${esc(code)}</code></pre></figure>\n`;
     }
-    const label = lang in LANG_LABEL ? LANG_LABEL[lang] : lang;
+    const label = Object.hasOwn(LANG_LABEL, lang) ? LANG_LABEL[lang] : lang;
     const cap = label ? `<figcaption>${esc(label)}</figcaption>` : "";
-    const cls = lang === "text" ? "" : ` language-${lang}`;
+    const cls = lang === "text" ? "" : ` language-${esc(lang)}`;
     return `<figure class="code${label ? "" : " bare"}">${cap}<pre><code class="hljs${cls}">${highlight(code, lang)}</code></pre></figure>\n`;
   };
   md.renderer.rules.code_block = (tokens, i) =>

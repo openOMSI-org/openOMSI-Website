@@ -33,3 +33,8 @@ test("an issue's discussion is written only when every comment is there", () => 
   assert.equal(discussion(gh, { number: 3, comments: 0 }), null); // (a cached copy from before the texts were kept)
   assert.equal(discussion({}, { number: 1, comments: 1, body: "" }), null);
 });
+
+test("keeps only the site's own tag classes", () => {
+  assert.equal(safeHtml('<span class="btn primary">x</span>'), "<span>x</span>");
+  assert.equal(safeHtml('<span class="tag tag-beta">beta</span>'), '<span class="tag tag-beta">beta</span>');
+});
